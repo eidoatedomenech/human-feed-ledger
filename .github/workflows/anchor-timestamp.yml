@@ -10,6 +10,7 @@ on:
     paths:
       - "manifests/**"
       - "!manifests/ANCHOR_LOG.jsonl"
+      - "!manifests/**/*.ots"
 
 permissions:
   contents: write
@@ -22,16 +23,22 @@ jobs:
         with:
           fetch-depth: 2
 
+      - name: Find changed manifests (exclude the log and existing proofs)
+        id: changed
+        run: |
+          set -euo pipefail
+          CHANGED=$(git diff --name-only HEAD~1 HEAD -- 'manifests/*' \
+            | grep -v 'ANCHOR_LOG.jsonl' | grep -v '\.ots$' || true)
+          echo "files<<EOF" >> "$GITHUB_OUTPUT"
+          echo "$CHANGED" >> "$GITHUB_OUTPUT"
+          echo "EOF" >> "$GITHUB_OUTPUT"
+
       - name: Stamp changed manifests with the runner's own clock
+        if: steps.changed.outputs.files != ''
         run: |
           set -euo pipefail
           RUN_TIME_UTC="$(date -u +%Y-%m-%dT%H:%M:%SZ)"
-          CHANGED=$(git diff --name-only HEAD~1 HEAD -- 'manifests/*' | grep -v 'ANCHOR_LOG.jsonl' || true)
-          if [ -z "$CHANGED" ]; then
-            echo "No manifest files changed in this push."
-            exit 0
-          fi
-          for f in $CHANGED; do
+          while IFS= read -r f; do
             [ -f "$f" ] || continue
             SHA256=$(sha256sum "$f" | awk '{print $1}')
             jq -n --arg file "$f" \
@@ -41,15 +48,31 @@ jobs:
                   --arg sha "$GITHUB_SHA" \
                   '{file:$file, sha256:$sha256, anchored_at_github:$anchored_at_github, run_id:$run_id, commit:$sha}' \
               >> manifests/ANCHOR_LOG.jsonl
-          done
+          done <<< "${{ steps.changed.outputs.files }}"
 
-      - name: Commit the anchor log
+      # GS5 secondary anchor: independent of GitHub entirely. `ots stamp`
+      # asks several calendar servers to timestamp the file's hash; the
+      # .ots proof file is pending until a later `ots upgrade` (see
+      # ots-upgrade.yml) folds in a Bitcoin block, at which point the proof
+      # verifies without trusting GitHub, the calendars, or this operator.
+      - name: OpenTimestamps-stamp the same manifests
+        if: steps.changed.outputs.files != ''
+        run: |
+          set -euo pipefail
+          pip install --quiet opentimestamps-client
+          while IFS= read -r f; do
+            [ -f "$f" ] || continue
+            ots stamp "$f" || echo "::warning::ots stamp failed for $f (calendar servers may be unreachable; will retry on next upgrade run)"
+          done <<< "${{ steps.changed.outputs.files }}"
+
+      - name: Commit the anchor log and OTS proofs
         run: |
           git config user.name "anchor-timestamp-bot"
           git config user.email "actions@users.noreply.github.com"
-          git add manifests/ANCHOR_LOG.jsonl
+          git add manifests/ANCHOR_LOG.jsonl 'manifests/*.ots' 2>/dev/null || true
+          git add -A manifests/
           if ! git diff --cached --quiet; then
-            git commit -m "anchor: stamp manifest(s) with runner clock [skip ci]"
+            git commit -m "anchor: stamp manifest(s) with runner clock + OpenTimestamps [skip ci]"
             git push
           else
             echo "Nothing to commit."

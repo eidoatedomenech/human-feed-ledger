@@ -22,13 +22,20 @@ publica su huella.
 - `scripts/verify_chain.py` — verifica la cadena: auto-hash de cada
   manifiesto, encadenado `prev → actual`, y contenido crudo si está
   presente localmente. Sale con código 1 en el primer corte, sin "sanarlo".
-- `.github/workflows/anchor-timestamp.yml` — el ancla GS5: corre en cada
-  push a `manifests/**`.
+- `.github/workflows/anchor-timestamp.yml` — ancla primaria (GS5): corre
+  en cada push a `manifests/**`. Estampa el reloj del runner en
+  `ANCHOR_LOG.jsonl` **y** llama a `ots stamp` sobre cada manifiesto
+  nuevo, produciendo un `.json.ots` pendiente.
+- `.github/workflows/ots-upgrade.yml` — ancla secundaria, independiente de
+  GitHub: corre a diario (y a demanda) y llama a `ots upgrade` sobre todo
+  `.ots` pendiente, para que cuando un bloque de Bitcoin lo confirme, el
+  proof quede verificable sin confiar en GitHub, en los calendarios de
+  OpenTimestamps, ni en el operador.
+- `scripts/verify_ots.sh` — verifica cada `.ots` localmente con
+  `ots verify`, sin pasar por este repo ni por GitHub en absoluto.
 
 ## Qué falta (deliberado, en este commit)
 
-- El ancla secundaria independiente de GitHub (OpenTimestamps sobre el
-  hash de cada manifiesto) — pendiente de activar.
 - El propio script `seal` que produce los manifiestos vive en
   `record3d-wifi/r3d`, no en este repo — este repo es solo el testigo
   externo, no el capturador.
