@@ -1,0 +1,43 @@
+name: ots-upgrade
+
+# A fresh `ots stamp` only proves a calendar server SAW the hash; it takes
+# roughly the next Bitcoin block (~10 min, often longer with calendar
+# batching — plan for hours) before `ots upgrade` can fold in a real block
+# header, after which the .ots file verifies against Bitcoin alone, with
+# no calendar server, no GitHub, and no operator trusted. Runs daily and
+# on demand; safe to run with nothing pending.
+
+on:
+  schedule:
+    - cron: "17 6 * * *"
+  workflow_dispatch: {}
+
+permissions:
+  contents: write
+
+jobs:
+  upgrade:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Upgrade any pending .ots proofs
+        run: |
+          set -euo pipefail
+          pip install --quiet opentimestamps-client
+          shopt -s globstar nullglob
+          for f in manifests/**/*.ots; do
+            ots upgrade "$f" || echo "::warning::$f not yet upgradeable (no confirming block seen yet)"
+          done
+
+      - name: Commit any upgraded proofs
+        run: |
+          git config user.name "anchor-timestamp-bot"
+          git config user.email "actions@users.noreply.github.com"
+          git add -A manifests/
+          if ! git diff --cached --quiet; then
+            git commit -m "anchor: upgrade OpenTimestamps proof(s) with confirmed block [skip ci]"
+            git push
+          else
+            echo "Nothing to upgrade."
+          fi
