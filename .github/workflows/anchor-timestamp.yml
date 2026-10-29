@@ -1,0 +1,56 @@
+name: anchor-timestamp
+
+# GS5: stamps each new/changed manifest with a timestamp set by GitHub's own
+# runner clock (not the committer's machine), and appends it to an
+# append-only log. This is the witness that doesn't trust the operator's
+# clock — see PREREG_SELLADO_HUMAN_FEED.md.
+
+on:
+  push:
+    paths:
+      - "manifests/**"
+      - "!manifests/ANCHOR_LOG.jsonl"
+
+permissions:
+  contents: write
+
+jobs:
+  anchor:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 2
+
+      - name: Stamp changed manifests with the runner's own clock
+        run: |
+          set -euo pipefail
+          RUN_TIME_UTC="$(date -u +%Y-%m-%dT%H:%M:%SZ)"
+          CHANGED=$(git diff --name-only HEAD~1 HEAD -- 'manifests/*' | grep -v 'ANCHOR_LOG.jsonl' || true)
+          if [ -z "$CHANGED" ]; then
+            echo "No manifest files changed in this push."
+            exit 0
+          fi
+          for f in $CHANGED; do
+            [ -f "$f" ] || continue
+            SHA256=$(sha256sum "$f" | awk '{print $1}')
+            jq -n --arg file "$f" \
+                  --arg sha256 "$SHA256" \
+                  --arg anchored_at_github "$RUN_TIME_UTC" \
+                  --arg run_id "$GITHUB_RUN_ID" \
+                  --arg sha "$GITHUB_SHA" \
+                  '{file:$file, sha256:$sha256, anchored_at_github:$anchored_at_github, run_id:$run_id, commit:$sha}' \
+              >> manifests/ANCHOR_LOG.jsonl
+          done
+
+      - name: Commit the anchor log
+        run: |
+          git config user.name "anchor-timestamp-bot"
+          git config user.email "actions@users.noreply.github.com"
+          git add manifests/ANCHOR_LOG.jsonl
+          if ! git diff --cached --quiet; then
+            git commit -m "anchor: stamp manifest(s) with runner clock [skip ci]"
+            git push
+          else
+            echo "Nothing to commit."
+          fi
