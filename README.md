@@ -34,11 +34,22 @@ publica su huella.
 - `scripts/verify_ots.sh` — verifica cada `.ots` localmente con
   `ots verify`, sin pasar por este repo ni por GitHub en absoluto.
 
+- `AMENDMENTS.md` — añadidos posteriores al PREREG congelado, fechados.
+  **Leer antes de auditar**: A1 explica por qué hay dos hashes distintos
+  por sesión (contenido canónico vs bytes del fichero) y por qué no deben
+  coincidir.
+- `reference-impl/` — el `seal`/`verify` real, destinado a
+  `record3d-wifi/r3d`; está aquí solo para que exista en control de
+  versiones hasta poder moverlo (ver A3). No lo corras desde aquí.
+
 ## Qué falta (deliberado, en este commit)
 
-- El propio script `seal` que produce los manifiestos vive en
-  `record3d-wifi/r3d`, no en este repo — este repo es solo el testigo
-  externo, no el capturador.
+- El propio script `seal` que produce los manifiestos pertenece a
+  `record3d-wifi/r3d`, no a este repo — este repo es solo el testigo
+  externo, no el capturador. La copia en `reference-impl/` es custodia
+  temporal, no su sitio.
+- Ningún criterio (P1-P5) se ha ejercido todavía sobre una captura humana
+  real. Estado medido en `AMENDMENTS.md`.
 
 Ver `PREREG_SELLADO_HUMAN_FEED.md` para la frontera exacta de lo que este
 esquema garantiza (integridad temporal) y lo que no (autenticidad de la
