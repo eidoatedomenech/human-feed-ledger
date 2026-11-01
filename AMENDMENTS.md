@@ -116,15 +116,19 @@ independently written verifiers of the same chain is a feature.
 
 ### Criteria status as of this amendment
 
-Measured by `hfl_verify.py --selftest` on synthetic data only:
+Measured on synthetic data only, by **`r3d chain --selftest`**
+(`record3d-wifi/r3d_chain.py`) — the authoritative instrument per A4. An
+earlier run of these same criteria used `reference-impl/hfl_verify.py`,
+which this amendment deleted as superseded; its numbers agreed, but it no
+longer exists and is not the instrument of record.
 
-| criterion | status |
-|---|---|
-| P1 — 1-byte mutation detected | **20/20 PASS** |
-| P2 — chain gap detected | **10/10 PASS** |
-| P3 — content reorder detected | **10/10 PASS** |
-| P4 — external anchor resolves to the same hash | **demonstrated once**, on the test branch, with both witnesses |
-| P5 — fabricated chain rejected | **NOT covered locally.** A length-1 fabricated chain is internally self-consistent; rejecting it requires cross-checking the public anchor, which the local script cannot see. Declared, not quietly passed. |
+| criterion | status | instrument |
+|---|---|---|
+| P1 — 1-byte mutation detected | **20/20 PASS** | `r3d chain --selftest` |
+| P2 — chain gap / whole session deleted | **10/10 PASS** | `r3d chain --selftest` |
+| P3 — content reorder detected | **10/10 PASS** | `r3d chain --selftest` |
+| P4 — external anchor resolves to the same hash | **demonstrated once**, on the test branch, with both witnesses | GitHub Actions run `41264828425` + `ots info` |
+| P5 — fabricated chain rejected | **NOT covered locally.** A length-1 fabricated chain is internally self-consistent; rejecting it requires cross-checking the public anchor, which no local script can see. Declared, not quietly passed. | — |
 
 No criterion has been exercised on a real human capture. Per the PREREG,
 that is the gate before any real session is sealed.
