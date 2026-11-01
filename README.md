@@ -38,16 +38,19 @@ publica su huella.
   **Leer antes de auditar**: A1 explica por qué hay dos hashes distintos
   por sesión (contenido canónico vs bytes del fichero) y por qué no deben
   coincidir.
-- `reference-impl/` — el `seal`/`verify` real, destinado a
-  `record3d-wifi/r3d`; está aquí solo para que exista en control de
-  versiones hasta poder moverlo (ver A3). No lo corras desde aquí.
+- `AMENDMENTS.md` A4 — qué se construyó de verdad en `record3d-wifi/r3d`:
+  `r3d_chain.py` + subcomando `r3d chain`. `seal`/`verify` NO se tocaron
+  (ya eran reales y `decode` depende de ellos); lo que faltaba era la cadena.
 
 ## Qué falta (deliberado, en este commit)
 
-- El propio script `seal` que produce los manifiestos pertenece a
-  `record3d-wifi/r3d`, no a este repo — este repo es solo el testigo
-  externo, no el capturador. La copia en `reference-impl/` es custodia
-  temporal, no su sitio.
+- El sellado y el encadenado viven en `record3d-wifi/r3d` (`r3d seal`,
+  `r3d chain`), no en este repo — este repo es solo el testigo externo, no
+  el capturador. Ya no hay copia aquí: `reference-impl/` se borró al quedar
+  superada (ver A4), porque dos implementaciones divergentes son peor que
+  ninguna.
+- `record3d-wifi/r3d` **no está bajo control de versiones**, así que
+  `r3d_chain.py` vive sin histórico. Decisión del dueño del directorio.
 - Ningún criterio (P1-P5) se ha ejercido todavía sobre una captura humana
   real. Estado medido en `AMENDMENTS.md`.
 

@@ -48,13 +48,71 @@ they were no-ops, and a green no-op is not evidence.
 
 ## A3 — 2026-11-01 · Reference implementation versioned here, pending transfer
 
-`reference-impl/hfl_seal.py` and `reference-impl/hfl_verify.py` are the
-real `seal`/`verify` destined for `record3d-wifi/r3d` on the Mac. They are
-kept here **only so they exist in version control** — they had been living
-in one VM's home directory and as KiRoom thread attachments, which is not
-durable. This does not make the ledger the capturer; `README.md`'s
-statement stands. Move them to `r3d` and delete this directory once the
-Kiro quota permits that work (it blocked `belt-simulator` on 2026-10-29).
+`reference-impl/hfl_seal.py` and `reference-impl/hfl_verify.py` were the
+proposed `seal`/`verify` for `record3d-wifi/r3d`. Kept here only so they
+existed in version control at all — they had been living in one VM's home
+directory and as KiRoom thread attachments.
+
+**Superseded the same day by A4. See below before using them.**
+
+## A4 — 2026-11-01 · What was actually built, and why it is not a rewrite
+
+`record3d-wifi/r3d` turned out to be reachable directly (this server
+mirrors the Mac's `~/incubator` paths), so no delegation was needed. Reading
+the existing code changed the design:
+
+**`seal`/`verify` were never stubs.** `seal_clip` hashes the raw files into
+`RAW.sha256`, chmods them read-only, records the event, and refuses to
+re-seal; `verify_clip` checks them; and `decode` **refuses to run** on a
+clip whose hashes do not match. That is real, and `decode` depends on it.
+Replacing it with `hfl_seal.py` would have broken working, load-bearing
+code to re-implement what it already did.
+
+**What was genuinely missing is the chain across clips.** Every
+`RAW.sha256` is an island: deleting a whole clip, inserting one, or
+reordering them is invisible to it. That is GS3, and it is the whole basis
+of the past/future asymmetry.
+
+So what shipped is `r3d_chain.py` plus an `r3d chain` subcommand, which
+**reads** `RAW.sha256`, re-verifies the bytes at manifest time, and emits
+the chained ledger manifest. `seal_clip`/`verify_clip` are untouched.
+
+Measured through the real CLI on synthetic clips (`R3D_HOME` isolated):
+
+| check | result |
+|---|---|
+| clean chain verifies | PASS |
+| P1 — 1-byte mutation in sealed raw | **20/20** |
+| P2 — **whole session deleted** (what RAW.sha256 cannot see) | **10/10** |
+| P3 — two sessions' contents reordered | **10/10** |
+| GS4/GS7 — re-chaining refused | PASS |
+| GS1 — unsealed clip refused | PASS |
+| GS2 — clip whose bytes already disagree refused | PASS |
+| exit codes (0 intact / 1 broken) | PASS |
+| regression: `r3d seal`/`verify`/`log` unchanged | PASS |
+
+`reference-impl/` is therefore **removed**: `r3d_chain.py` is the
+authoritative implementation, and two divergent copies would be worse than
+none. The ledger-side checker `scripts/verify_chain.py` stays — two
+independently written verifiers of the same chain is a feature.
+
+### Still open, declared
+
+- **`record3d-wifi/r3d` is not under version control** (it keeps
+  `.bak-<date>` copies by hand). `r3d_chain.py` and the `r3d_ctl.py` edit
+  are therefore unversioned. Not fixed here: running `git init` on that
+  working directory is the owner's call, not mine.
+- **The toolkit's own test suite could not run on this machine** — no
+  `.venv`, so `av`/`aiortc` are absent. The suite's WebRTC/video tests are
+  untouched by this change (which is stdlib-only and additive), but
+  "untouched by reasoning" is weaker than "re-run green", and that is
+  stated rather than glossed.
+- **`chain` is not wired into the recording path.** Recording
+  auto-seals; it does not auto-chain. Making it automatic is a behavioural
+  change to the capture path and needs a decision, not an assumption.
+- **No real human capture has been sealed or chained.** The clip
+  directories on this server are empty; the real clips live where they were
+  recorded.
 
 ### Criteria status as of this amendment
 
