@@ -34,6 +34,10 @@ publica su huella.
 - `scripts/verify_ots.sh` — verifica cada `.ots` localmente con
   `ots verify`, sin pasar por este repo ni por GitHub en absoluto.
 
+- `reference-impl/` — el `seal`/`verify` real, destinado a
+  `record3d-wifi/r3d`; está aquí solo para que exista en control de
+  versiones hasta poder moverlo (ver A3). No lo corras desde aquí.
+
 Ver `PREREG_SELLADO_HUMAN_FEED.md` para la frontera exacta de lo que este
 esquema garantiza (integridad temporal) y lo que no (autenticidad de la
 escena).

@@ -7,6 +7,13 @@ name: anchor-timestamp
 
 on:
   push:
+    # master only: anchoring is a claim about the CANONICAL chain. A test
+    # branch that anchored its own manifests would leave records that read
+    # as canonical to a later auditor. Verified on 2026-11-01 by running
+    # the whole pipeline on a throwaway branch — it worked, and that is
+    # exactly why it must not be allowed to.
+    branches:
+      - master
     paths:
       - "manifests/**"
       - "!manifests/ANCHOR_LOG.jsonl"
