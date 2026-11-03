@@ -8,7 +8,7 @@ Checks, in order, on every manifests/NNNN_*.json (ANCHOR_LOG.jsonl excluded):
   0. The file is strict JSON: UTF-8 without BOM, one RFC 8259 value, no
      NaN/Infinity, no number overflowing a finite double, no unpaired
      surrogate escape (JSON_INVALIDO). A truncated file is a break,
-     not a crash.
+     not a crash. No object may repeat a key (CLAVE_DUPLICADA).
   1. manifest_sha256 matches a recomputed hash of the manifest with that
      field blanked out (GS2 self-consistency).
   2. prev_manifest_sha256 of manifest N equals manifest_sha256 of manifest
@@ -43,6 +43,7 @@ MANIFEST_DIR = Path(__file__).resolve().parent.parent / "manifests"
 
 # Códigos de motivo (contrato estable; ver CONFORMANCE.md).
 JSON_INVALIDO = "JSON_INVALIDO"  # no es UTF-8 estricto / JSON RFC 8259 representable
+CLAVE_DUPLICADA = "CLAVE_DUPLICADA"  # un objeto repite clave: el sello sería ambiguo
 AUTOHASH = "AUTOHASH"            # GS2: manifest_sha256 no coincide con el recálculo
 PREV = "PREV"                    # GS3: prev_manifest_sha256 no enlaza con el anterior
 CONTENIDO_RAW = "CONTENIDO_RAW"  # GS2: bytes crudos presentes localmente no coinciden
@@ -58,7 +59,24 @@ def canonical_hash(manifest: dict) -> str:
 
 
 class ManifiestoIlegible(ValueError):
-    pass
+    motivo = JSON_INVALIDO
+
+
+class ClaveDuplicada(ManifiestoIlegible):
+    motivo = CLAVE_DUPLICADA
+
+
+def _hook_duplicados(vistos: list):
+    # No lanza durante el parseo: anota, para que un JSON roto más adelante
+    # se reporte como JSON_INVALIDO (va antes en el orden normativo).
+    def hook(pares):
+        obj = {}
+        for k, v in pares:
+            if k in obj:
+                vistos.append(k)
+            obj[k] = v
+        return obj
+    return hook
 
 
 def _rechazar_constante(nombre):
@@ -90,12 +108,16 @@ def load_strict(raw: bytes):
     except UnicodeDecodeError as exc:
         raise ManifiestoIlegible(f"no es UTF-8 válido: {exc}") from None
     try:
-        obj = json.loads(text, parse_constant=_rechazar_constante)
+        duplicadas = []
+        obj = json.loads(text, parse_constant=_rechazar_constante,
+                         object_pairs_hook=_hook_duplicados(duplicadas))
     except ManifiestoIlegible:
         raise
     except ValueError as exc:  # JSONDecodeError y límites de int de Python
         raise ManifiestoIlegible(f"JSON inválido: {exc}") from None
     _revisar_valores(obj)
+    if duplicadas:
+        raise ClaveDuplicada(f"clave duplicada {duplicadas[0]!r}")
     return obj
 
 
@@ -122,7 +144,7 @@ def verify(manifest_dir: Path) -> tuple:
         except ManifiestoIlegible as exc:
             # Un fichero truncado o ilegible es un corte, no un aborto: el
             # verificador debe seguir dando veredicto.
-            corte(i, path, JSON_INVALIDO, f"BREAK (unreadable) at {path.name}: {exc}")
+            corte(i, path, exc.motivo, f"BREAK (unreadable) at {path.name}: {exc}")
             prev_hash = None  # sin hash declarado legible: no se evalúa PREV del siguiente
             continue
 

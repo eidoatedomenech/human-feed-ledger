@@ -458,6 +458,20 @@ vector("r25_surrogado_suelto", "Escape \\uD800 suelto (surrogado sin pareja)", "
        roto(1, "JSON_INVALIDO"))
 
 
+dn_t = texto(ms[1]).replace('"measured_at": "2026-10-01T09:00:00Z"',
+                            '"measured_at": "2026-10-01T09:00:00Z",\n    "measured_at": "2026-10-02T09:00:00Z"')
+dn_t += "}\n"   # basura al final: JSON inválido detectable solo al acabar
+assert dn_t.count('"measured_at"') == 2
+vector("r26_duplicada_y_json_invalido", "Clave duplicada y JSON inválido en el mismo fichero", "formato",
+       "El índice 1 repite 'measured_at' dentro de calibration (al principio "
+       "del texto) y además lleva una '}' sobrante al final. Fija la "
+       "precedencia: JSON_INVALIDO se comprueba antes que CLAVE_DUPLICADA, "
+       "aunque la clave repetida aparezca antes en el texto. Un parser que "
+       "aborte en la primera rareza que encuentre daría CLAVE_DUPLICADA y "
+       "no sería conforme. JSON_INVALIDO en 1.",
+       [entrada(n[0], ms[0]), entrada(n[1], contenido=dn_t)],
+       roto(1, "JSON_INVALIDO"))
+
 def main():
     for old in DIR_VECTORES.glob("*.json"):
         old.unlink()
