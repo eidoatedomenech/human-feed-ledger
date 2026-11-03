@@ -1,0 +1,32 @@
+{
+  "formato": "hfl-conformidad/1",
+  "id": "v06_canonicalizacion",
+  "titulo": "Canonicalización (trampas de portabilidad)",
+  "regla": "GS2/A1",
+  "descripcion": "Cadena válida de tres manifiestos escritos a propósito con: no-ASCII (ó escapado, ñ y ú literales, ñ en NFC y en NFD, emoji fuera del BMP), comillas, barra '/', barra invertida, tabulador y carácter de control en strings; números 1.50, 2e3, -0.0, 0.00001, 1E16, el entero 7 en un campo numérico, bytes 0 y un entero > 2^53 (9007199254740993); files vacío. La forma canónica es la de Python json.dumps(sort_keys=True, separators=(',',':'), ensure_ascii=True): ver 'canonico' de cada entrada. Un port que use JSONSerialization tal cual FALLARÁ este vector (escapa '/', pierde int-vs-float, redondea el entero grande).",
+  "entradas": [
+    {
+      "nombre": "0001_sesion-unicode.json",
+      "contenido": "{\n  \"session_id\": \"sesi\\u00f3n_ñandú_😀\",\n  \"captured_at_device\": \"2026-10-20T10:00:00+02:00\",\n  \"device\": \"iPhone \\\"Pro\\\"/LiDAR\\t\\u0001 ñ ñ \\\\ fin\",\n  \"calibration\": {\"max_depth_m\": 2e3, \"measured_at\": \"2026-10-20T09:59:00Z\", \"depth_scale\": 1.50},\n  \"files\": [{\"path\": \"derived/pipeline_v1_abc/rgb.mp4\", \"sha256\": \"a526778cfbe8d7d1095112bec69f7239fe686fc65649364a854b490938e54990\", \"bytes\": 9007199254740993}],\n  \"end_cause\": \"consent\",\n  \"prev_manifest_sha256\": \"\",\n  \"manifest_sha256\": \"dbfb2de2fab1606f4f921bd34602b0592159aad3abbc92f7738846e7cf252485\"\n}\n",
+      "canonico": "{\"calibration\":{\"depth_scale\":1.5,\"max_depth_m\":2000.0,\"measured_at\":\"2026-10-20T09:59:00Z\"},\"captured_at_device\":\"2026-10-20T10:00:00+02:00\",\"device\":\"iPhone \\\"Pro\\\"/LiDAR\\t\\u0001 n\\u0303 \\u00f1 \\\\ fin\",\"end_cause\":\"consent\",\"files\":[{\"bytes\":9007199254740993,\"path\":\"derived/pipeline_v1_abc/rgb.mp4\",\"sha256\":\"a526778cfbe8d7d1095112bec69f7239fe686fc65649364a854b490938e54990\"}],\"prev_manifest_sha256\":\"\",\"session_id\":\"sesi\\u00f3n_\\u00f1and\\u00fa_\\ud83d\\ude00\"}",
+      "sha256_canonico": "dbfb2de2fab1606f4f921bd34602b0592159aad3abbc92f7738846e7cf252485"
+    },
+    {
+      "nombre": "0002_sesion-ceros.json",
+      "contenido": "{\n  \"session_id\": \"s1\",\n  \"captured_at_device\": \"2026-10-20T10:00:00+02:00\",\n  \"device\": \"iPhone\",\n  \"calibration\": {\"max_depth_m\": 0.00001, \"measured_at\": \"2026-10-20T09:59:00Z\", \"depth_scale\": -0.0},\n  \"files\": [{\"path\": \"depth/0000.exr\", \"sha256\": \"f569dde0be4f88e2e1ca3965888a8830e5855115c43bfc56544ec58045a60c76\", \"bytes\": 0}],\n  \"end_cause\": \"BYE\",\n  \"prev_manifest_sha256\": \"dbfb2de2fab1606f4f921bd34602b0592159aad3abbc92f7738846e7cf252485\",\n  \"manifest_sha256\": \"e7991fe815a29c276d2cc468a5622b41d61266f531729f81a8ee6c7723408ca1\"\n}\n",
+      "canonico": "{\"calibration\":{\"depth_scale\":-0.0,\"max_depth_m\":1e-05,\"measured_at\":\"2026-10-20T09:59:00Z\"},\"captured_at_device\":\"2026-10-20T10:00:00+02:00\",\"device\":\"iPhone\",\"end_cause\":\"BYE\",\"files\":[{\"bytes\":0,\"path\":\"depth/0000.exr\",\"sha256\":\"f569dde0be4f88e2e1ca3965888a8830e5855115c43bfc56544ec58045a60c76\"}],\"prev_manifest_sha256\":\"dbfb2de2fab1606f4f921bd34602b0592159aad3abbc92f7738846e7cf252485\",\"session_id\":\"s1\"}",
+      "sha256_canonico": "e7991fe815a29c276d2cc468a5622b41d61266f531729f81a8ee6c7723408ca1"
+    },
+    {
+      "nombre": "0003_sesion-exponentes.json",
+      "contenido": "{\n  \"session_id\": \"s2\",\n  \"captured_at_device\": \"2026-10-20T10:00:00+02:00\",\n  \"device\": \"iPhone\",\n  \"calibration\": {\"max_depth_m\": 7, \"measured_at\": \"2026-10-20T09:59:00Z\", \"depth_scale\": 1E16},\n  \"files\": [],\n  \"end_cause\": \"DTLS\",\n  \"prev_manifest_sha256\": \"e7991fe815a29c276d2cc468a5622b41d61266f531729f81a8ee6c7723408ca1\",\n  \"manifest_sha256\": \"044b2915a0cb71cbc411afdf079b12ead738c21c018909f2264a0e3d16f3d035\"\n}\n",
+      "canonico": "{\"calibration\":{\"depth_scale\":1e+16,\"max_depth_m\":7,\"measured_at\":\"2026-10-20T09:59:00Z\"},\"captured_at_device\":\"2026-10-20T10:00:00+02:00\",\"device\":\"iPhone\",\"end_cause\":\"DTLS\",\"files\":[],\"prev_manifest_sha256\":\"e7991fe815a29c276d2cc468a5622b41d61266f531729f81a8ee6c7723408ca1\",\"session_id\":\"s2\"}",
+      "sha256_canonico": "044b2915a0cb71cbc411afdf079b12ead738c21c018909f2264a0e3d16f3d035"
+    }
+  ],
+  "esperado": {
+    "valida": true,
+    "primer_corte": null,
+    "motivo": null
+  }
+}
