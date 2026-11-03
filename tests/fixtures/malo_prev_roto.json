@@ -1,0 +1,25 @@
+{
+  "session_id": "sint-b-roto",
+  "captured_at_device": "2026-11-02T11:00:00Z",
+  "device": "SINTETICO iPhone",
+  "calibration": {
+    "depth_scale": 0.001,
+    "max_depth_m": 5.0,
+    "measured_at": "2026-11-01T09:00:00Z"
+  },
+  "files": [
+    {
+      "path": "rgb.mp4",
+      "sha256": "72f364835ce5bf8ff7597e80292b447f9d15031cf7ec0ed27ee9f1a967700720",
+      "bytes": 28
+    },
+    {
+      "path": "depth.bin",
+      "sha256": "1584f9e7320f8be3b784b94bd103e60f54263e14d7340dfe347fc1a06d87f01a",
+      "bytes": 30
+    }
+  ],
+  "end_cause": "BYE",
+  "prev_manifest_sha256": "0000000000000000000000000000000000000000000000000000000000000000",
+  "manifest_sha256": "ea45a8f0309c91d05efc38ab6c195fd9ac2bcd070699beb75d570561b53a13b7"
+}

@@ -1,0 +1,24 @@
+{
+  "session_id": "sint-b-falta",
+  "captured_at_device": "2026-11-02T11:00:00Z",
+  "device": "SINTETICO iPhone",
+  "calibration": {
+    "depth_scale": 0.001,
+    "max_depth_m": 5.0,
+    "measured_at": "2026-11-01T09:00:00Z"
+  },
+  "files": [
+    {
+      "path": "rgb.mp4",
+      "sha256": "dca637f9980fbfb0777279fc7e81be48f991916f8e83dd6a1ca674b9c6093bd4",
+      "bytes": 29
+    },
+    {
+      "path": "depth.bin",
+      "sha256": "0f35e7a972b176e6ef71e48f475407f5aeef155e190694cb75d6f84fb4c949a4",
+      "bytes": 31
+    }
+  ],
+  "prev_manifest_sha256": "5c578c04cc3d0bfa73b86db02e208309b3c8551d5e94e76a65e28c39e10bcf0e",
+  "manifest_sha256": "1c4011d4dd6a00ab69181be764a9959abee8ee5cf76a55e7f592ea3a2ada5a35"
+}
