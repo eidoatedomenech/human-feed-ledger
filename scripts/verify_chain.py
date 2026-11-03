@@ -4,21 +4,31 @@
 Filename convention: manifests/{0001}_{session_id}.json, zero-padded sequence
 number = sealing order (not device clock).
 
-Checks, in order, on every manifests/NNNN_*.json (ANCHOR_LOG.jsonl excluded):
-  0. The file is strict JSON: UTF-8 without BOM, one RFC 8259 value, no
+Checks, in order, on every manifests/*.json (sorted by code point of the
+name; ANCHOR_LOG.jsonl and *.ots are not *.json and are ignored). The first
+failing check names the break (code in brackets; see CONFORMANCE.md §3):
+  1. The name is NNNN_<session_id>.json [NOMBRE_INVALIDO].
+  2. The file is strict JSON: UTF-8 without BOM, one RFC 8259 value, no
      NaN/Infinity, no number overflowing a finite double, no unpaired
-     surrogate escape (JSON_INVALIDO). A truncated file is a break,
-     not a crash. No object may repeat a key (CLAVE_DUPLICADA).
-  0b. The manifest has every field of the format frozen in the PREREG,
-     with the right JSON type (CAMPO_FALTANTE / TIPO_INVALIDO). An absent
+     surrogate escape [JSON_INVALIDO]. A truncated file is a break, not a
+     crash.
+  3. No object repeats a key [CLAVE_DUPLICADA].
+  4. Every field of the format frozen in the PREREG is present with the
+     right JSON type [CAMPO_FALTANTE / TIPO_INVALIDO]. An absent
      prev_manifest_sha256 is NOT the same as an empty one.
-  1. manifest_sha256 matches a recomputed hash of the manifest with that
-     field blanked out (GS2 self-consistency).
-  2. prev_manifest_sha256 of manifest N equals manifest_sha256 of manifest
-     N-1 (GS3 chain). The first manifest must have prev_manifest_sha256 == "".
-  3. Every file listed in a manifest exists at the stated sha256 and byte
-     count, IF the raw files are present locally (this repo holds manifests
-     only, so this step is skipped with a warning when files are absent).
+  5. manifest_sha256 matches a recomputed hash of the manifest with that
+     field blanked out (GS2 self-consistency) [AUTOHASH].
+  6. prev_manifest_sha256 of manifest N equals manifest_sha256 of manifest
+     N-1 (GS3 chain). The first manifest must have prev_manifest_sha256 == ""
+     [PREV].
+  7. The sealing number NNNN of manifest N is that of N-1 plus one: a gap
+     or a repeated number is a GS3 hole even if the hashes were redone to
+     hide it [SECUENCIA].
+  8. Every file listed in a manifest matches the stated sha256, IF the raw
+     files are present locally (this repo holds manifests only, so this
+     step is skipped, silently, when files are absent) [CONTENIDO_RAW].
+     The stated byte count is NOT compared (it never was, despite what
+     this docstring used to say): see CONFORMANCE.md §7.
 
 Exit code 0 = chain intact. Exit code 1 = break found (reported, not healed).
 
@@ -39,19 +49,24 @@ import argparse
 import hashlib
 import json
 import math
+import re
 import sys
 from pathlib import Path
 
 MANIFEST_DIR = Path(__file__).resolve().parent.parent / "manifests"
 
 # Códigos de motivo (contrato estable; ver CONFORMANCE.md).
+NOMBRE_INVALIDO = "NOMBRE_INVALIDO"  # *.json fuera de la convención NNNN_<id>.json
 JSON_INVALIDO = "JSON_INVALIDO"  # no es UTF-8 estricto / JSON RFC 8259 representable
 CLAVE_DUPLICADA = "CLAVE_DUPLICADA"  # un objeto repite clave: el sello sería ambiguo
 CAMPO_FALTANTE = "CAMPO_FALTANTE"  # falta un campo del formato congelado en el PREREG
 TIPO_INVALIDO = "TIPO_INVALIDO"    # un campo (o la raíz) tiene un tipo JSON que no le toca
 AUTOHASH = "AUTOHASH"            # GS2: manifest_sha256 no coincide con el recálculo
 PREV = "PREV"                    # GS3: prev_manifest_sha256 no enlaza con el anterior
+SECUENCIA = "SECUENCIA"          # GS3: número de sellado no es el anterior + 1 (hueco o duplicado)
 CONTENIDO_RAW = "CONTENIDO_RAW"  # GS2: bytes crudos presentes localmente no coinciden
+
+NOMBRE = re.compile(r"([0-9]{4})_.+\.json", re.DOTALL)
 
 
 def canonical_form(manifest: dict) -> str:
@@ -181,8 +196,10 @@ def check_schema(m):
 
 
 def list_manifests(manifest_dir: Path) -> list:
+    # Orden por punto de código del nombre (no "natural", no regional).
     return sorted(
-        p for p in manifest_dir.glob("*.json") if p.name != "ANCHOR_LOG.jsonl"
+        (p for p in manifest_dir.glob("*.json") if p.name != "ANCHOR_LOG.jsonl"),
+        key=lambda p: p.name,
     )
 
 
@@ -196,8 +213,20 @@ def verify(manifest_dir: Path) -> tuple:
                        "motivo": motivo, "detalle": detalle})
 
     prev_hash = ""
+    prev_seq = None
 
     for i, path in enumerate(files):
+        nombre = NOMBRE.fullmatch(path.name)
+        if nombre is None:
+            corte(i, path, NOMBRE_INVALIDO,
+                  f"BREAK (naming) at {path.name}: not NNNN_<session_id>.json, "
+                  "so it has no place in the sealing order")
+            prev_hash, prev_seq = None, None
+            continue
+        seq = int(nombre.group(1))
+        salto = prev_seq is not None and seq != prev_seq + 1
+        seq_anterior, prev_seq = prev_seq, seq
+
         try:
             manifest = load_strict(path.read_bytes())
         except ManifiestoIlegible as exc:
@@ -227,6 +256,11 @@ def verify(manifest_dir: Path) -> tuple:
             corte(i, path, PREV,
                   f"BREAK (GS3 chain) at {path.name}: "
                   f"expected prev={prev_hash!r} got={expected_prev!r}")
+
+        if salto:
+            corte(i, path, SECUENCIA,
+                  f"BREAK (GS3 sealing sequence) at {path.name}: "
+                  f"sequence {seq:04d} follows {seq_anterior:04d}")
 
         for f in manifest.get("files", []):
             local = path.parent.parent / f["path"]
