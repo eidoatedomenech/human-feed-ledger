@@ -1,0 +1,20 @@
+{
+  "formato": "hfl-conformidad/1",
+  "id": "v01_genesis_unica",
+  "titulo": "Génesis única",
+  "regla": "GS3",
+  "descripcion": "Un solo manifiesto con prev_manifest_sha256 vacío. Válida localmente. Ojo (P5): una cadena fabricada de longitud 1 es igual de autoconsistente; solo el ancla externa la distingue.",
+  "entradas": [
+    {
+      "nombre": "0001_s0.json",
+      "contenido": "{\n  \"session_id\": \"s0\",\n  \"captured_at_device\": \"2026-10-10T12:00:00Z\",\n  \"device\": \"iPhone-sintetico\",\n  \"calibration\": {\n    \"depth_scale\": 0.001,\n    \"max_depth_m\": 5.0,\n    \"measured_at\": \"2026-10-01T09:00:00Z\"\n  },\n  \"files\": [\n    {\n      \"path\": \"rgb_s0_0.mp4\",\n      \"sha256\": \"602392e572093f751a56b7d705b5035f7455d381965e12c910bffc85a7f2112c\",\n      \"bytes\": 1024\n    }\n  ],\n  \"end_cause\": \"BYE\",\n  \"prev_manifest_sha256\": \"\",\n  \"manifest_sha256\": \"1580c8d7f66eee6953ec6576169920be2d57e81165498c80e9552d486f26ea5f\"\n}\n",
+      "canonico": "{\"calibration\":{\"depth_scale\":0.001,\"max_depth_m\":5.0,\"measured_at\":\"2026-10-01T09:00:00Z\"},\"captured_at_device\":\"2026-10-10T12:00:00Z\",\"device\":\"iPhone-sintetico\",\"end_cause\":\"BYE\",\"files\":[{\"bytes\":1024,\"path\":\"rgb_s0_0.mp4\",\"sha256\":\"602392e572093f751a56b7d705b5035f7455d381965e12c910bffc85a7f2112c\"}],\"prev_manifest_sha256\":\"\",\"session_id\":\"s0\"}",
+      "sha256_canonico": "1580c8d7f66eee6953ec6576169920be2d57e81165498c80e9552d486f26ea5f"
+    }
+  ],
+  "esperado": {
+    "valida": true,
+    "primer_corte": null,
+    "motivo": null
+  }
+}

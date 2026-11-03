@@ -1,0 +1,20 @@
+{
+  "formato": "hfl-conformidad/1",
+  "id": "r04_genesis_con_prev",
+  "titulo": "Génesis con prev no vacío",
+  "regla": "GS3",
+  "descripcion": "El primer manifiesto declara un predecesor que no existe en la cadena. PREREG: prev vacío SOLO en la sesión 0. PREV en 0.",
+  "entradas": [
+    {
+      "nombre": "0001_s0.json",
+      "contenido": "{\n  \"session_id\": \"s0\",\n  \"captured_at_device\": \"2026-10-10T12:00:00Z\",\n  \"device\": \"iPhone-sintetico\",\n  \"calibration\": {\n    \"depth_scale\": 0.001,\n    \"max_depth_m\": 5.0,\n    \"measured_at\": \"2026-10-01T09:00:00Z\"\n  },\n  \"files\": [\n    {\n      \"path\": \"rgb_s0_0.mp4\",\n      \"sha256\": \"602392e572093f751a56b7d705b5035f7455d381965e12c910bffc85a7f2112c\",\n      \"bytes\": 1024\n    }\n  ],\n  \"end_cause\": \"BYE\",\n  \"prev_manifest_sha256\": \"cdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcd\",\n  \"manifest_sha256\": \"e62c1c702685380a07474000b429adbd1c93d0da3307880948d0dcafa0c9bf01\"\n}\n",
+      "canonico": "{\"calibration\":{\"depth_scale\":0.001,\"max_depth_m\":5.0,\"measured_at\":\"2026-10-01T09:00:00Z\"},\"captured_at_device\":\"2026-10-10T12:00:00Z\",\"device\":\"iPhone-sintetico\",\"end_cause\":\"BYE\",\"files\":[{\"bytes\":1024,\"path\":\"rgb_s0_0.mp4\",\"sha256\":\"602392e572093f751a56b7d705b5035f7455d381965e12c910bffc85a7f2112c\"}],\"prev_manifest_sha256\":\"cdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcd\",\"session_id\":\"s0\"}",
+      "sha256_canonico": "e62c1c702685380a07474000b429adbd1c93d0da3307880948d0dcafa0c9bf01"
+    }
+  ],
+  "esperado": {
+    "valida": false,
+    "primer_corte": 0,
+    "motivo": "PREV"
+  }
+}
