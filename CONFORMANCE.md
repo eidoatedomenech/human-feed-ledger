@@ -18,7 +18,7 @@ y no una lectura literal, está marcada como **[DECISIÓN]** en §7.
 
 | ruta | qué es |
 |---|---|
-| `conformance/vectores/*.json` | 33 vectores (8 válidos `v*`, 25 rotos `r*`). JSON plano, UTF-8. |
+| `conformance/vectores/*.json` | 34 vectores (8 válidos `v*`, 26 rotos `r*`). JSON plano, UTF-8. |
 | `conformance/vectores/SHA256SUMS` | huella de cada vector. El harness falla si un vector no cuadra o no está registrado. |
 | `conformance/run_conformance.py` | harness: corre un verificador contra todos los vectores y compara. Solo stdlib. |
 | `conformance/herramientas/generar_vectores.py` | cómo se construyó cada vector. **No** se ejecuta en el harness; la CI comprueba que regenerar da exactamente los mismos bytes. |
@@ -264,6 +264,7 @@ Entre paréntesis, la regla del PREREG que ejercita.
 | `r23_bom_utf8` | 0 `JSON_INVALIDO` | Génesis correcto precedido de BOM (EF BB BF). Unas librerías lo toleran y otras no ⇒ se rechaza. |
 | `r24_numero_no_finito` | 1 `JSON_INVALIDO` | `max_depth_m: 1e400`: gramática válida, pero desborda a infinito y Python lo re-emitiría como `Infinity`. |
 | `r25_surrogado_suelto` | 1 `JSON_INVALIDO` | `\ud800` sin pareja en `device`: Python lo acepta, Swift no puede ni representarlo. |
+| `r26_duplicada_y_json_invalido` | 1 `JSON_INVALIDO` | `measured_at` repetida al principio del texto y una `}` sobrante al final. Fija la precedencia JSON_INVALIDO > CLAVE_DUPLICADA: un parser que aborte en la primera rareza diría CLAVE_DUPLICADA. |
 
 ---
 
