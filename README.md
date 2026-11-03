@@ -34,6 +34,12 @@ publica su huella.
 - `scripts/verify_ots.sh` — verifica cada `.ots` localmente con
   `ots verify`, sin pasar por este repo ni por GitHub en absoluto.
 
+- `CONFORMANCE.md` + `conformance/` — kit de conformidad: vectores fijos
+  de cadenas válidas y rotas con su veredicto esperado, harness
+  (`python3 conformance/run_conformance.py`) y CI
+  (`.github/workflows/conformance.yml`). Cualquier otro verificador (p.ej.
+  el Swift de la bitácora iPhone) debe pasar los mismos vectores.
+
 Ver `PREREG_SELLADO_HUMAN_FEED.md` para la frontera exacta de lo que este
 esquema garantiza (integridad temporal) y lo que no (autenticidad de la
 escena).
