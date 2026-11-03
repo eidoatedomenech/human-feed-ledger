@@ -9,6 +9,9 @@ Checks, in order, on every manifests/NNNN_*.json (ANCHOR_LOG.jsonl excluded):
      NaN/Infinity, no number overflowing a finite double, no unpaired
      surrogate escape (JSON_INVALIDO). A truncated file is a break,
      not a crash. No object may repeat a key (CLAVE_DUPLICADA).
+  0b. The manifest has every field of the format frozen in the PREREG,
+     with the right JSON type (CAMPO_FALTANTE / TIPO_INVALIDO). An absent
+     prev_manifest_sha256 is NOT the same as an empty one.
   1. manifest_sha256 matches a recomputed hash of the manifest with that
      field blanked out (GS2 self-consistency).
   2. prev_manifest_sha256 of manifest N equals manifest_sha256 of manifest
@@ -44,6 +47,8 @@ MANIFEST_DIR = Path(__file__).resolve().parent.parent / "manifests"
 # Códigos de motivo (contrato estable; ver CONFORMANCE.md).
 JSON_INVALIDO = "JSON_INVALIDO"  # no es UTF-8 estricto / JSON RFC 8259 representable
 CLAVE_DUPLICADA = "CLAVE_DUPLICADA"  # un objeto repite clave: el sello sería ambiguo
+CAMPO_FALTANTE = "CAMPO_FALTANTE"  # falta un campo del formato congelado en el PREREG
+TIPO_INVALIDO = "TIPO_INVALIDO"    # un campo (o la raíz) tiene un tipo JSON que no le toca
 AUTOHASH = "AUTOHASH"            # GS2: manifest_sha256 no coincide con el recálculo
 PREV = "PREV"                    # GS3: prev_manifest_sha256 no enlaza con el anterior
 CONTENIDO_RAW = "CONTENIDO_RAW"  # GS2: bytes crudos presentes localmente no coinciden
@@ -121,6 +126,60 @@ def load_strict(raw: bytes):
     return obj
 
 
+CAMPOS = ("session_id", "captured_at_device", "device", "calibration", "files",
+          "end_cause", "prev_manifest_sha256", "manifest_sha256")
+CAMPOS_TEXTO = ("session_id", "captured_at_device", "device", "end_cause",
+                "prev_manifest_sha256", "manifest_sha256")
+CAMPOS_CALIBRACION = ("depth_scale", "max_depth_m", "measured_at")
+CAMPOS_FICHERO = ("path", "sha256", "bytes")
+
+
+def _es_numero(x) -> bool:
+    return isinstance(x, (int, float)) and not isinstance(x, bool)
+
+
+def _es_natural(x) -> bool:
+    # Entero LÉXICO: json.loads da int solo si no hay '.' ni exponente.
+    return type(x) is int and x >= 0
+
+
+def check_schema(m):
+    """Formato congelado del PREREG. Devuelve (motivo, detalle) o None.
+    El orden del recorrido es normativo (CONFORMANCE.md §3.4)."""
+    if not isinstance(m, dict):
+        return TIPO_INVALIDO, f"la raíz es {type(m).__name__}, no un objeto"
+    faltan = [k for k in CAMPOS if k not in m]
+    if faltan:
+        return CAMPO_FALTANTE, f"faltan {faltan}"
+    for k in CAMPOS_TEXTO:
+        if not isinstance(m[k], str):
+            return TIPO_INVALIDO, f"{k} no es string"
+    if not isinstance(m["calibration"], dict):
+        return TIPO_INVALIDO, "calibration no es un objeto"
+    if not isinstance(m["files"], list):
+        return TIPO_INVALIDO, "files no es un array"
+    cal = m["calibration"]
+    faltan = [k for k in CAMPOS_CALIBRACION if k not in cal]
+    if faltan:
+        return CAMPO_FALTANTE, f"faltan calibration.{faltan}"
+    for k in ("depth_scale", "max_depth_m"):
+        if not _es_numero(cal[k]):
+            return TIPO_INVALIDO, f"calibration.{k} no es un número"
+    if not isinstance(cal["measured_at"], str):
+        return TIPO_INVALIDO, "calibration.measured_at no es string"
+    for j, f in enumerate(m["files"]):
+        if not isinstance(f, dict):
+            return TIPO_INVALIDO, f"files[{j}] no es un objeto"
+        faltan = [k for k in CAMPOS_FICHERO if k not in f]
+        if faltan:
+            return CAMPO_FALTANTE, f"faltan files[{j}].{faltan}"
+        if not isinstance(f["path"], str) or not isinstance(f["sha256"], str):
+            return TIPO_INVALIDO, f"files[{j}].path/sha256 no es string"
+        if not _es_natural(f["bytes"]):
+            return TIPO_INVALIDO, f"files[{j}].bytes no es un entero >= 0"
+    return None
+
+
 def list_manifests(manifest_dir: Path) -> list:
     return sorted(
         p for p in manifest_dir.glob("*.json") if p.name != "ANCHOR_LOG.jsonl"
@@ -146,6 +205,14 @@ def verify(manifest_dir: Path) -> tuple:
             # verificador debe seguir dando veredicto.
             corte(i, path, exc.motivo, f"BREAK (unreadable) at {path.name}: {exc}")
             prev_hash = None  # sin hash declarado legible: no se evalúa PREV del siguiente
+            continue
+
+        problema = check_schema(manifest)
+        if problema is not None:
+            corte(i, path, problema[0],
+                  f"BREAK (frozen format) at {path.name}: {problema[1]}")
+            declared = manifest.get("manifest_sha256") if isinstance(manifest, dict) else None
+            prev_hash = declared if isinstance(declared, str) else None
             continue
 
         recomputed = canonical_hash(manifest)
