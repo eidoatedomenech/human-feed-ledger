@@ -1,0 +1,35 @@
+name: lector-tests
+
+# Sonda V3 (lector de orden). Solo lee: no toca manifests/, no ancla nada,
+# no hace push. Corre en cualquier rama y en PRs.
+
+on:
+  push:
+    paths:
+      - "lector/**"
+      - "tests/**"
+      - "scripts/verify_chain.py"
+      - ".github/workflows/lector-tests.yml"
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Tests
+        run: python -m unittest discover -s tests -v
+      - name: Los resultados versionados son reproducibles
+        run: |
+          python -m lector.experimento
+          git diff --exit-code lector/RESULTADOS_LECTOR.md
+      - name: La cadena canónica sigue íntegra (verificador sin tocar)
+        run: python scripts/verify_chain.py
+      - name: El lector repasa la cadena canónica
+        run: python -m lector.lector manifests
