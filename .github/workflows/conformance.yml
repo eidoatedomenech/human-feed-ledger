@@ -24,7 +24,9 @@ permissions:
 
 jobs:
   conformance:
-    runs-on: ubuntu-latest
+    # ubuntu-24.04 fijo: en ubuntu-latest (26.04) setup-python ya no
+    # publica 3.9 y el job moría antes de correr nada (run 41632419777).
+    runs-on: ubuntu-24.04
     strategy:
       fail-fast: false
       matrix:
