@@ -5,6 +5,10 @@ Filename convention: manifests/{0001}_{session_id}.json, zero-padded sequence
 number = sealing order (not device clock).
 
 Checks, in order, on every manifests/NNNN_*.json (ANCHOR_LOG.jsonl excluded):
+  0. The file is strict JSON: UTF-8 without BOM, one RFC 8259 value, no
+     NaN/Infinity, no number overflowing a finite double, no unpaired
+     surrogate escape (JSON_INVALIDO). A truncated file is a break,
+     not a crash.
   1. manifest_sha256 matches a recomputed hash of the manifest with that
      field blanked out (GS2 self-consistency).
   2. prev_manifest_sha256 of manifest N equals manifest_sha256 of manifest
@@ -31,12 +35,14 @@ en ese manifiesto.
 import argparse
 import hashlib
 import json
+import math
 import sys
 from pathlib import Path
 
 MANIFEST_DIR = Path(__file__).resolve().parent.parent / "manifests"
 
 # Códigos de motivo (contrato estable; ver CONFORMANCE.md).
+JSON_INVALIDO = "JSON_INVALIDO"  # no es UTF-8 estricto / JSON RFC 8259 representable
 AUTOHASH = "AUTOHASH"            # GS2: manifest_sha256 no coincide con el recálculo
 PREV = "PREV"                    # GS3: prev_manifest_sha256 no enlaza con el anterior
 CONTENIDO_RAW = "CONTENIDO_RAW"  # GS2: bytes crudos presentes localmente no coinciden
@@ -49,6 +55,48 @@ def canonical_form(manifest: dict) -> str:
 
 def canonical_hash(manifest: dict) -> str:
     return hashlib.sha256(canonical_form(manifest).encode()).hexdigest()
+
+
+class ManifiestoIlegible(ValueError):
+    pass
+
+
+def _rechazar_constante(nombre):
+    raise ManifiestoIlegible(f"{nombre} no es JSON (RFC 8259)")
+
+
+def _revisar_valores(v):
+    """Rechaza lo que Python acepta pero no tiene forma canónica portable."""
+    if isinstance(v, float) and not math.isfinite(v):
+        raise ManifiestoIlegible("número no representable como double finito")
+    if isinstance(v, str) and any(0xD800 <= ord(c) <= 0xDFFF for c in v):
+        raise ManifiestoIlegible("escape \\uD800-\\uDFFF sin pareja")
+    if isinstance(v, dict):
+        for k, x in v.items():
+            _revisar_valores(k)
+            _revisar_valores(x)
+    elif isinstance(v, list):
+        for x in v:
+            _revisar_valores(x)
+
+
+def load_strict(raw: bytes):
+    """Parseo estricto: UTF-8 sin BOM, un único valor JSON RFC 8259, sin
+    NaN/Infinity, sin números que desborden, sin surrogados sueltos."""
+    if raw.startswith(b"\xef\xbb\xbf"):
+        raise ManifiestoIlegible("empieza por BOM UTF-8")
+    try:
+        text = raw.decode("utf-8")
+    except UnicodeDecodeError as exc:
+        raise ManifiestoIlegible(f"no es UTF-8 válido: {exc}") from None
+    try:
+        obj = json.loads(text, parse_constant=_rechazar_constante)
+    except ManifiestoIlegible:
+        raise
+    except ValueError as exc:  # JSONDecodeError y límites de int de Python
+        raise ManifiestoIlegible(f"JSON inválido: {exc}") from None
+    _revisar_valores(obj)
+    return obj
 
 
 def list_manifests(manifest_dir: Path) -> list:
@@ -69,7 +117,14 @@ def verify(manifest_dir: Path) -> tuple:
     prev_hash = ""
 
     for i, path in enumerate(files):
-        manifest = json.loads(path.read_text())
+        try:
+            manifest = load_strict(path.read_bytes())
+        except ManifiestoIlegible as exc:
+            # Un fichero truncado o ilegible es un corte, no un aborto: el
+            # verificador debe seguir dando veredicto.
+            corte(i, path, JSON_INVALIDO, f"BREAK (unreadable) at {path.name}: {exc}")
+            prev_hash = None  # sin hash declarado legible: no se evalúa PREV del siguiente
+            continue
 
         recomputed = canonical_hash(manifest)
         declared = manifest.get("manifest_sha256", "")
@@ -79,7 +134,7 @@ def verify(manifest_dir: Path) -> tuple:
                   f"declared={declared} recomputed={recomputed}")
 
         expected_prev = manifest.get("prev_manifest_sha256", "")
-        if expected_prev != prev_hash:
+        if prev_hash is not None and expected_prev != prev_hash:
             corte(i, path, PREV,
                   f"BREAK (GS3 chain) at {path.name}: "
                   f"expected prev={prev_hash!r} got={expected_prev!r}")
