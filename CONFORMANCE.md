@@ -299,6 +299,13 @@ se regeneran los vectores y se anota aquí.
    esos casos hace que dos verificadores honestos discrepen sobre el mismo
    fichero, que es justo lo que este kit existe para impedir.
 
+8. **Fuera del kit, encontrado al leer el código:** el docstring original
+   de `verify_chain.py` decía que la comprobación de crudo verifica "sha256
+   and byte count" y que se salta "with a warning". El código nunca comparó
+   `bytes` ni avisa. No lo destapa ningún vector (los vectores no llevan
+   crudo) y no se ha tocado: el docstring ahora dice lo que el código hace.
+   Arreglarlo es un cambio aparte.
+
 ---
 
 ## 8. Reglas del kit
