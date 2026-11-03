@@ -34,6 +34,12 @@ publica su huella.
 - `scripts/verify_ots.sh` — verifica cada `.ots` localmente con
   `ots verify`, sin pasar por este repo ni por GitHub en absoluto.
 
+- `CONFORMANCE.md` + `conformance/` — kit de conformidad: vectores fijos
+  de cadenas válidas y rotas con su veredicto esperado, harness
+  (`python3 conformance/run_conformance.py`) y CI
+  (`.github/workflows/conformance.yml`). Cualquier otro verificador (p.ej.
+  el Swift de la bitácora iPhone) debe pasar los mismos vectores.
+
 - `AMENDMENTS.md` — añadidos posteriores al PREREG congelado, fechados.
   **Leer antes de auditar**: A1 explica por qué hay dos hashes distintos
   por sesión (contenido canónico vs bytes del fichero) y por qué no deben
