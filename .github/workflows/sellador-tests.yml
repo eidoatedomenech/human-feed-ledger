@@ -1,0 +1,41 @@
+name: sellador-tests
+
+# Corre los tests del sellador (sellador/sellar.py) sobre manifiestos
+# SINTÉTICOS en ledgers temporales. No toca manifests/, no ancla nada y no
+# necesita permisos de escritura. Además comprueba que la cadena real de
+# manifests/ sigue pasando verify_chain.py.
+
+on:
+  push:
+    paths:
+      - "sellador/**"
+      - "tests/**"
+      - "scripts/verify_chain.py"
+      - ".github/workflows/sellador-tests.yml"
+  pull_request:
+    paths:
+      - "sellador/**"
+      - "tests/**"
+      - "scripts/verify_chain.py"
+      - "manifests/**"
+      - ".github/workflows/sellador-tests.yml"
+  workflow_dispatch: {}
+
+permissions:
+  contents: read
+
+jobs:
+  tests:
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        python-version: ["3.11", "3.13"]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python-version }}
+      - name: Tests del sellador
+        run: python3 -m unittest discover -s tests -v
+      - name: La cadena real de manifests/ sigue intacta
+        run: python3 scripts/verify_chain.py
