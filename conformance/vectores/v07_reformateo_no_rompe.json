@@ -1,0 +1,32 @@
+{
+  "formato": "hfl-conformidad/1",
+  "id": "v07_reformateo_no_rompe",
+  "titulo": "Reformatear el fichero no rompe la cadena",
+  "regla": "A1",
+  "descripcion": "Mismos manifiestos que una cadena honesta, pero cada fichero reescrito con otro orden de claves, sin sangría, con espacios alrededor y con un escape \\u0073 en un nombre de clave. A1: la cadena se calcula sobre el contenido canónico, no sobre los bytes. VÁLIDA (los bytes sí cambian, y eso lo vigila el ancla, no esto).",
+  "entradas": [
+    {
+      "nombre": "0001_s0.json",
+      "contenido": "\n\n  {\"manifest_sha256\": \"1580c8d7f66eee6953ec6576169920be2d57e81165498c80e9552d486f26ea5f\", \"prev_manifest_sha256\": \"\", \"end_cause\": \"BYE\", \"files\": [{\"path\": \"rgb_s0_0.mp4\", \"sha256\": \"602392e572093f751a56b7d705b5035f7455d381965e12c910bffc85a7f2112c\", \"bytes\": 1024}], \"calibration\": {\"depth_scale\": 0.001, \"max_depth_m\": 5.0, \"measured_at\": \"2026-10-01T09:00:00Z\"}, \"device\": \"iPhone-sintetico\", \"captured_at_device\": \"2026-10-10T12:00:00Z\", \"\\u0073ession_id\": \"s0\"}  \n",
+      "canonico": "{\"calibration\":{\"depth_scale\":0.001,\"max_depth_m\":5.0,\"measured_at\":\"2026-10-01T09:00:00Z\"},\"captured_at_device\":\"2026-10-10T12:00:00Z\",\"device\":\"iPhone-sintetico\",\"end_cause\":\"BYE\",\"files\":[{\"bytes\":1024,\"path\":\"rgb_s0_0.mp4\",\"sha256\":\"602392e572093f751a56b7d705b5035f7455d381965e12c910bffc85a7f2112c\"}],\"prev_manifest_sha256\":\"\",\"session_id\":\"s0\"}",
+      "sha256_canonico": "1580c8d7f66eee6953ec6576169920be2d57e81165498c80e9552d486f26ea5f"
+    },
+    {
+      "nombre": "0002_s1.json",
+      "contenido": "\n\n  {\"manifest_sha256\": \"732b1a13347fdb868e3003c668684a026247f0f4f0ad3f29b51eb07edb1511f7\", \"prev_manifest_sha256\": \"1580c8d7f66eee6953ec6576169920be2d57e81165498c80e9552d486f26ea5f\", \"end_cause\": \"BYE\", \"files\": [{\"path\": \"rgb_s1_0.mp4\", \"sha256\": \"602392e572093f751a56b7d705b5035f7455d381965e12c910bffc85a7f2112c\", \"bytes\": 1024}, {\"path\": \"rgb_s1_1.mp4\", \"sha256\": \"8fb3228df14f61c27410367536ec4c4bd1ed6351ed223b994e42c95d820a065a\", \"bytes\": 1025}], \"calibration\": {\"depth_scale\": 0.001, \"max_depth_m\": 5.0, \"measured_at\": \"2026-10-01T09:00:00Z\"}, \"device\": \"iPhone-sintetico\", \"captured_at_device\": \"2026-10-11T12:00:00Z\", \"\\u0073ession_id\": \"s1\"}  \n",
+      "canonico": "{\"calibration\":{\"depth_scale\":0.001,\"max_depth_m\":5.0,\"measured_at\":\"2026-10-01T09:00:00Z\"},\"captured_at_device\":\"2026-10-11T12:00:00Z\",\"device\":\"iPhone-sintetico\",\"end_cause\":\"BYE\",\"files\":[{\"bytes\":1024,\"path\":\"rgb_s1_0.mp4\",\"sha256\":\"602392e572093f751a56b7d705b5035f7455d381965e12c910bffc85a7f2112c\"},{\"bytes\":1025,\"path\":\"rgb_s1_1.mp4\",\"sha256\":\"8fb3228df14f61c27410367536ec4c4bd1ed6351ed223b994e42c95d820a065a\"}],\"prev_manifest_sha256\":\"1580c8d7f66eee6953ec6576169920be2d57e81165498c80e9552d486f26ea5f\",\"session_id\":\"s1\"}",
+      "sha256_canonico": "732b1a13347fdb868e3003c668684a026247f0f4f0ad3f29b51eb07edb1511f7"
+    },
+    {
+      "nombre": "0003_s2.json",
+      "contenido": "\n\n  {\"manifest_sha256\": \"79f701df75ee3bead47801b54bad705e51ed3c0ab95534f515a24c3bd262fa51\", \"prev_manifest_sha256\": \"732b1a13347fdb868e3003c668684a026247f0f4f0ad3f29b51eb07edb1511f7\", \"end_cause\": \"BYE\", \"files\": [{\"path\": \"rgb_s2_0.mp4\", \"sha256\": \"602392e572093f751a56b7d705b5035f7455d381965e12c910bffc85a7f2112c\", \"bytes\": 1024}], \"calibration\": {\"depth_scale\": 0.001, \"max_depth_m\": 5.0, \"measured_at\": \"2026-10-01T09:00:00Z\"}, \"device\": \"iPhone-sintetico\", \"captured_at_device\": \"2026-10-12T12:00:00Z\", \"\\u0073ession_id\": \"s2\"}  \n",
+      "canonico": "{\"calibration\":{\"depth_scale\":0.001,\"max_depth_m\":5.0,\"measured_at\":\"2026-10-01T09:00:00Z\"},\"captured_at_device\":\"2026-10-12T12:00:00Z\",\"device\":\"iPhone-sintetico\",\"end_cause\":\"BYE\",\"files\":[{\"bytes\":1024,\"path\":\"rgb_s2_0.mp4\",\"sha256\":\"602392e572093f751a56b7d705b5035f7455d381965e12c910bffc85a7f2112c\"}],\"prev_manifest_sha256\":\"732b1a13347fdb868e3003c668684a026247f0f4f0ad3f29b51eb07edb1511f7\",\"session_id\":\"s2\"}",
+      "sha256_canonico": "79f701df75ee3bead47801b54bad705e51ed3c0ab95534f515a24c3bd262fa51"
+    }
+  ],
+  "esperado": {
+    "valida": true,
+    "primer_corte": null,
+    "motivo": null
+  }
+}

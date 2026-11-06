@@ -1,0 +1,18 @@
+{
+  "formato": "hfl-conformidad/1",
+  "id": "r20_raiz_no_objeto",
+  "titulo": "La raíz del fichero no es un objeto",
+  "regla": "formato",
+  "descripcion": "El único fichero contiene un array JSON '[]'. JSON válido, manifiesto no. TIPO_INVALIDO en 0.",
+  "entradas": [
+    {
+      "nombre": "0001_s0.json",
+      "contenido": "[]\n"
+    }
+  ],
+  "esperado": {
+    "valida": false,
+    "primer_corte": 0,
+    "motivo": "TIPO_INVALIDO"
+  }
+}

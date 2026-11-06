@@ -34,6 +34,11 @@ publica su huella.
 - `scripts/verify_ots.sh` — verifica cada `.ots` localmente con
   `ots verify`, sin pasar por este repo ni por GitHub en absoluto.
 
+- `CONFORMANCE.md` + `conformance/` — kit de conformidad: vectores fijos
+  de cadenas válidas y rotas con su veredicto esperado, harness
+  (`python3 conformance/run_conformance.py`) y CI
+  (`.github/workflows/conformance.yml`). Cualquier otro verificador (p.ej.
+  el Swift de la bitácora iPhone) debe pasar los mismos vectores.
 - `sellador/sellar.py` — puente app iPhone → ledger: valida un manifiesto
   de sesión (formato congelado + GS1-GS7), exige que encadene con la punta,
   lo escribe como `manifests/{NNNN}_{session_id}.json` y corre

@@ -1,0 +1,18 @@
+{
+  "formato": "hfl-conformidad/1",
+  "id": "r23_bom_utf8",
+  "titulo": "Fichero con BOM UTF-8",
+  "regla": "formato",
+  "descripcion": "Manifiesto génesis correcto pero precedido de la marca BOM (EF BB BF). RFC 8259 prohíbe emitirla; muchas librerías la toleran en silencio y otras no, así que dos verificadores discreparían. Se rechaza: JSON_INVALIDO en 0.",
+  "entradas": [
+    {
+      "nombre": "0001_s0.json",
+      "contenido_base64": "77u/ewogICJzZXNzaW9uX2lkIjogInMwIiwKICAiY2FwdHVyZWRfYXRfZGV2aWNlIjogIjIwMjYtMTAtMTBUMTI6MDA6MDBaIiwKICAiZGV2aWNlIjogImlQaG9uZS1zaW50ZXRpY28iLAogICJjYWxpYnJhdGlvbiI6IHsKICAgICJkZXB0aF9zY2FsZSI6IDAuMDAxLAogICAgIm1heF9kZXB0aF9tIjogNS4wLAogICAgIm1lYXN1cmVkX2F0IjogIjIwMjYtMTAtMDFUMDk6MDA6MDBaIgogIH0sCiAgImZpbGVzIjogWwogICAgewogICAgICAicGF0aCI6ICJyZ2JfczBfMC5tcDQiLAogICAgICAic2hhMjU2IjogIjYwMjM5MmU1NzIwOTNmNzUxYTU2YjdkNzA1YjUwMzVmNzQ1NWQzODE5NjVlMTJjOTEwYmZmYzg1YTdmMjExMmMiLAogICAgICAiYnl0ZXMiOiAxMDI0CiAgICB9CiAgXSwKICAiZW5kX2NhdXNlIjogIkJZRSIsCiAgInByZXZfbWFuaWZlc3Rfc2hhMjU2IjogIiIsCiAgIm1hbmlmZXN0X3NoYTI1NiI6ICIxNTgwYzhkN2Y2NmVlZTY5NTNlYzY1NzYxNjk5MjBiZTJkNTdlODExNjU0OThjODBlOTU1MmQ0ODZmMjZlYTVmIgp9Cg=="
+    }
+  ],
+  "esperado": {
+    "valida": false,
+    "primer_corte": 0,
+    "motivo": "JSON_INVALIDO"
+  }
+}

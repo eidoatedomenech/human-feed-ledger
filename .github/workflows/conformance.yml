@@ -1,0 +1,55 @@
+name: conformance
+
+# Kit de conformidad de cadenas (ver CONFORMANCE.md): corre
+# scripts/verify_chain.py contra TODOS los vectores fijos de
+# conformance/vectores/ y falla si un solo veredicto no coincide.
+# Solo lee: no escribe en el repo, no toca manifests/ ni ancla nada, así
+# que puede correr en cualquier rama y en PRs.
+
+on:
+  push:
+    paths:
+      - "scripts/verify_chain.py"
+      - "conformance/**"
+      - ".github/workflows/conformance.yml"
+  pull_request:
+    paths:
+      - "scripts/verify_chain.py"
+      - "conformance/**"
+      - ".github/workflows/conformance.yml"
+  workflow_dispatch: {}
+
+permissions:
+  contents: read
+
+jobs:
+  conformance:
+    # ubuntu-24.04 fijo: en ubuntu-latest (26.04) setup-python ya no
+    # publica 3.9 y el job moría antes de correr nada (run 41632419777).
+    runs-on: ubuntu-24.04
+    strategy:
+      fail-fast: false
+      matrix:
+        # La versión más antigua y la más nueva que se comprometen a pasar.
+        python: ["3.9", "3.13"]
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python }}
+
+      - name: Los vectores commiteados coinciden con su generador
+        # Regenera en un árbol aparte y compara: si alguien edita un vector
+        # a mano o cambia el generador sin regenerar, esto lo dice.
+        run: |
+          set -euo pipefail
+          cp -r conformance "$RUNNER_TEMP/conf"
+          python3 "$RUNNER_TEMP/conf/herramientas/generar_vectores.py"
+          diff -r conformance/vectores "$RUNNER_TEMP/conf/vectores"
+
+      - name: Harness de conformidad
+        run: python3 conformance/run_conformance.py
+
+      - name: La cadena real de manifests/ sigue verificando
+        run: python3 scripts/verify_chain.py
