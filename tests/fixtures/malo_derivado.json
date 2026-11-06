@@ -1,0 +1,25 @@
+{
+  "session_id": "sint-b-deriv",
+  "captured_at_device": "2026-11-02T11:00:00Z",
+  "device": "SINTETICO iPhone",
+  "calibration": {
+    "depth_scale": 0.001,
+    "max_depth_m": 5.0,
+    "measured_at": "2026-11-01T09:00:00Z"
+  },
+  "files": [
+    {
+      "path": "derived/pipeline_v1_abc/rgb.mp4",
+      "sha256": "309d5644fbed5be0c38af9da753bdad0bf5535948f6b8bc49b0fa02b08201107",
+      "bytes": 29
+    },
+    {
+      "path": "depth.bin",
+      "sha256": "e11a772d396a13d65d80f0d66aae53a463e6df32d17ed74888dedce3cfbd16eb",
+      "bytes": 31
+    }
+  ],
+  "end_cause": "BYE",
+  "prev_manifest_sha256": "5c578c04cc3d0bfa73b86db02e208309b3c8551d5e94e76a65e28c39e10bcf0e",
+  "manifest_sha256": "52f9250dcc3806a6e686e811fc5da98621eadc0bcd07621517d43a2e65211cbf"
+}

@@ -1,0 +1,25 @@
+{
+  "session_id": "sint-a",
+  "captured_at_device": "2026-11-02T13:00:00Z",
+  "device": "SINTETICO iPhone",
+  "calibration": {
+    "depth_scale": 0.001,
+    "max_depth_m": 5.0,
+    "measured_at": "2026-11-01T09:00:00Z"
+  },
+  "files": [
+    {
+      "path": "rgb.mp4",
+      "sha256": "8eb216db125b478fa78a22b9b61734b91569ea45033e04a4e90f06241188f25e",
+      "bytes": 23
+    },
+    {
+      "path": "depth.bin",
+      "sha256": "a52070402caa7b8bb322f606de0c7940874a494a89d0e717614d1aa62b45ef3b",
+      "bytes": 25
+    }
+  ],
+  "end_cause": "BYE",
+  "prev_manifest_sha256": "5c578c04cc3d0bfa73b86db02e208309b3c8551d5e94e76a65e28c39e10bcf0e",
+  "manifest_sha256": "891d93ba3d2d491fd588bb1e9e37580832400e4ab657134341ca81b5d139cf56"
+}

@@ -39,6 +39,11 @@ publica su huella.
   (`python3 conformance/run_conformance.py`) y CI
   (`.github/workflows/conformance.yml`). Cualquier otro verificador (p.ej.
   el Swift de la bitácora iPhone) debe pasar los mismos vectores.
+- `sellador/sellar.py` — puente app iPhone → ledger: valida un manifiesto
+  de sesión (formato congelado + GS1-GS7), exige que encadene con la punta,
+  lo escribe como `manifests/{NNNN}_{session_id}.json` y corre
+  `verify_chain.py`. Rechaza con exit 1 en la primera violación, sin sanar.
+  Ver `sellador/README.md`. Tests sintéticos en `tests/`.
 
 Ver `PREREG_SELLADO_HUMAN_FEED.md` para la frontera exacta de lo que este
 esquema garantiza (integridad temporal) y lo que no (autenticidad de la
