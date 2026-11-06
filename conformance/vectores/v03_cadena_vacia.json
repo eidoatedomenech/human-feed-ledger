@@ -1,0 +1,13 @@
+{
+  "formato": "hfl-conformidad/1",
+  "id": "v03_cadena_vacia",
+  "titulo": "Cadena vacía",
+  "regla": "—",
+  "descripcion": "Directorio sin manifiestos. Veredicto vacuo: válida, primer_corte null. No prueba nada; borrar TODA la cadena solo lo detecta el ancla.",
+  "entradas": [],
+  "esperado": {
+    "valida": true,
+    "primer_corte": null,
+    "motivo": null
+  }
+}

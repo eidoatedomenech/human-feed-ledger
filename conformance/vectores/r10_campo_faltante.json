@@ -1,0 +1,32 @@
+{
+  "formato": "hfl-conformidad/1",
+  "id": "r10_campo_faltante",
+  "titulo": "Campo faltante (re-hasheado)",
+  "regla": "formato congelado",
+  "descripcion": "Al índice 1 le falta 'end_cause' y su hash se recalculó para que GS2 cuadre (el índice 2 queda con prev roto, pero el primer corte es 1). El formato del manifiesto está congelado byte a byte en el PREREG. CAMPO_FALTANTE en 1.",
+  "entradas": [
+    {
+      "nombre": "0001_s0.json",
+      "contenido": "{\n  \"session_id\": \"s0\",\n  \"captured_at_device\": \"2026-10-10T12:00:00Z\",\n  \"device\": \"iPhone-sintetico\",\n  \"calibration\": {\n    \"depth_scale\": 0.001,\n    \"max_depth_m\": 5.0,\n    \"measured_at\": \"2026-10-01T09:00:00Z\"\n  },\n  \"files\": [\n    {\n      \"path\": \"rgb_s0_0.mp4\",\n      \"sha256\": \"602392e572093f751a56b7d705b5035f7455d381965e12c910bffc85a7f2112c\",\n      \"bytes\": 1024\n    }\n  ],\n  \"end_cause\": \"BYE\",\n  \"prev_manifest_sha256\": \"\",\n  \"manifest_sha256\": \"1580c8d7f66eee6953ec6576169920be2d57e81165498c80e9552d486f26ea5f\"\n}\n",
+      "canonico": "{\"calibration\":{\"depth_scale\":0.001,\"max_depth_m\":5.0,\"measured_at\":\"2026-10-01T09:00:00Z\"},\"captured_at_device\":\"2026-10-10T12:00:00Z\",\"device\":\"iPhone-sintetico\",\"end_cause\":\"BYE\",\"files\":[{\"bytes\":1024,\"path\":\"rgb_s0_0.mp4\",\"sha256\":\"602392e572093f751a56b7d705b5035f7455d381965e12c910bffc85a7f2112c\"}],\"prev_manifest_sha256\":\"\",\"session_id\":\"s0\"}",
+      "sha256_canonico": "1580c8d7f66eee6953ec6576169920be2d57e81165498c80e9552d486f26ea5f"
+    },
+    {
+      "nombre": "0002_s1.json",
+      "contenido": "{\n  \"session_id\": \"s1\",\n  \"captured_at_device\": \"2026-10-11T12:00:00Z\",\n  \"device\": \"iPhone-sintetico\",\n  \"calibration\": {\n    \"depth_scale\": 0.001,\n    \"max_depth_m\": 5.0,\n    \"measured_at\": \"2026-10-01T09:00:00Z\"\n  },\n  \"files\": [\n    {\n      \"path\": \"rgb_s1_0.mp4\",\n      \"sha256\": \"602392e572093f751a56b7d705b5035f7455d381965e12c910bffc85a7f2112c\",\n      \"bytes\": 1024\n    },\n    {\n      \"path\": \"rgb_s1_1.mp4\",\n      \"sha256\": \"8fb3228df14f61c27410367536ec4c4bd1ed6351ed223b994e42c95d820a065a\",\n      \"bytes\": 1025\n    }\n  ],\n  \"prev_manifest_sha256\": \"1580c8d7f66eee6953ec6576169920be2d57e81165498c80e9552d486f26ea5f\",\n  \"manifest_sha256\": \"2640a8e4e89f0bd9200a30e60243536d7d0ddbd9b5c9c3063dc2e8f14fe07e29\"\n}\n",
+      "canonico": "{\"calibration\":{\"depth_scale\":0.001,\"max_depth_m\":5.0,\"measured_at\":\"2026-10-01T09:00:00Z\"},\"captured_at_device\":\"2026-10-11T12:00:00Z\",\"device\":\"iPhone-sintetico\",\"files\":[{\"bytes\":1024,\"path\":\"rgb_s1_0.mp4\",\"sha256\":\"602392e572093f751a56b7d705b5035f7455d381965e12c910bffc85a7f2112c\"},{\"bytes\":1025,\"path\":\"rgb_s1_1.mp4\",\"sha256\":\"8fb3228df14f61c27410367536ec4c4bd1ed6351ed223b994e42c95d820a065a\"}],\"prev_manifest_sha256\":\"1580c8d7f66eee6953ec6576169920be2d57e81165498c80e9552d486f26ea5f\",\"session_id\":\"s1\"}",
+      "sha256_canonico": "2640a8e4e89f0bd9200a30e60243536d7d0ddbd9b5c9c3063dc2e8f14fe07e29"
+    },
+    {
+      "nombre": "0003_s2.json",
+      "contenido": "{\n  \"session_id\": \"s2\",\n  \"captured_at_device\": \"2026-10-12T12:00:00Z\",\n  \"device\": \"iPhone-sintetico\",\n  \"calibration\": {\n    \"depth_scale\": 0.001,\n    \"max_depth_m\": 5.0,\n    \"measured_at\": \"2026-10-01T09:00:00Z\"\n  },\n  \"files\": [\n    {\n      \"path\": \"rgb_s2_0.mp4\",\n      \"sha256\": \"602392e572093f751a56b7d705b5035f7455d381965e12c910bffc85a7f2112c\",\n      \"bytes\": 1024\n    }\n  ],\n  \"end_cause\": \"BYE\",\n  \"prev_manifest_sha256\": \"732b1a13347fdb868e3003c668684a026247f0f4f0ad3f29b51eb07edb1511f7\",\n  \"manifest_sha256\": \"79f701df75ee3bead47801b54bad705e51ed3c0ab95534f515a24c3bd262fa51\"\n}\n",
+      "canonico": "{\"calibration\":{\"depth_scale\":0.001,\"max_depth_m\":5.0,\"measured_at\":\"2026-10-01T09:00:00Z\"},\"captured_at_device\":\"2026-10-12T12:00:00Z\",\"device\":\"iPhone-sintetico\",\"end_cause\":\"BYE\",\"files\":[{\"bytes\":1024,\"path\":\"rgb_s2_0.mp4\",\"sha256\":\"602392e572093f751a56b7d705b5035f7455d381965e12c910bffc85a7f2112c\"}],\"prev_manifest_sha256\":\"732b1a13347fdb868e3003c668684a026247f0f4f0ad3f29b51eb07edb1511f7\",\"session_id\":\"s2\"}",
+      "sha256_canonico": "79f701df75ee3bead47801b54bad705e51ed3c0ab95534f515a24c3bd262fa51"
+    }
+  ],
+  "esperado": {
+    "valida": false,
+    "primer_corte": 1,
+    "motivo": "CAMPO_FALTANTE"
+  }
+}
