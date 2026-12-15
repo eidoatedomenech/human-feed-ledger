@@ -1,0 +1,14 @@
+{
+  "file": "manifests/edu-bitacora/0058_s20261127T175612958Z.json",
+  "sha256": "c4056b93067a37f762cd0833fd20c700a954c42d14d2d3f7af108aa81b6f0990",
+  "anchored_at_github": "2026-12-15T02:53:44Z",
+  "run_id": "49450538347",
+  "commit": "d38cd453f485471e0feb58642a250189f3a27a3c"
+}
+{
+  "file": "manifests/edu-bitacora/ANCLAJE.md",
+  "sha256": "0e628b6b3ff607275cfc5c0df03c36a449d0dada31292ac464a7b02fd14c7829",
+  "anchored_at_github": "2026-12-15T02:53:44Z",
+  "run_id": "49450538347",
+  "commit": "d38cd453f485471e0feb58642a250189f3a27a3c"
+}
