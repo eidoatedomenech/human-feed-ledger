@@ -1,48 +1,49 @@
-# CONFORMANCE — kit de conformidad de cadenas
+# CONFORMANCE — chain conformance kit
+*Spanish original: [`CONFORMANCE.es.md`](CONFORMANCE.es.md).*
 
-Este kit fija, con vectores **inmutables y commiteados**, qué veredicto debe
-dar cualquier verificador de la cadena de manifiestos de este repo:
-`scripts/verify_chain.py` hoy, y mañana la implementación Swift de la
-bitácora de la app de iPhone. Dos verificadores escritos por separado son
-una ventaja (A4) **solo si coinciden en todos los casos**; este kit es la
-forma de comprobarlo.
+This kit fixes, with **immutable, committed** vectors, which verdict any
+verifier of this repo's manifest chain must produce:
+`scripts/verify_chain.py` today, and tomorrow the Swift implementation in
+the iPhone app's log (`bitácora`). Two independently written verifiers are
+an advantage (A4) **only if they agree on every case**; this kit is how you
+check that.
 
-`PREREG_SELLADO_HUMAN_FEED.md` sigue congelado: nada de aquí lo modifica.
-Este documento **interpreta** sus reglas (GS1-GS7, formato del manifiesto)
-en forma de algoritmo exacto. Allí donde la interpretación es una decisión
-y no una lectura literal, está marcada como **[DECISIÓN]** en §7.
+`PREREG_SELLADO_HUMAN_FEED.md` stays frozen: nothing here modifies it.
+This document **interprets** its rules (GS1-GS7, manifest format) as an
+exact algorithm. Wherever the interpretation is a decision rather than a
+literal reading, it is marked **[DECISIÓN]** in §7.
 
 ---
 
-## 1. Contenido
+## 1. Contents
 
-| ruta | qué es |
+| path | what it is |
 |---|---|
-| `conformance/vectores/*.json` | 34 vectores (8 válidos `v*`, 26 rotos `r*`). JSON plano, UTF-8. |
-| `conformance/vectores/SHA256SUMS` | huella de cada vector. El harness falla si un vector no cuadra o no está registrado. |
-| `conformance/run_conformance.py` | harness: corre un verificador contra todos los vectores y compara. Solo stdlib. |
-| `conformance/herramientas/generar_vectores.py` | cómo se construyó cada vector. **No** se ejecuta en el harness; la CI comprueba que regenerar da exactamente los mismos bytes. |
-| `.github/workflows/conformance.yml` | CI: harness en Python 3.9 y 3.13, en cada push/PR que toque el verificador o el kit. |
+| `conformance/vectores/*.json` | 34 vectors (8 valid `v*`, 26 broken `r*`). Plain JSON, UTF-8. |
+| `conformance/vectores/SHA256SUMS` | fingerprint of each vector. The harness fails if a vector does not match or is not registered. |
+| `conformance/run_conformance.py` | harness: runs a verifier against every vector and compares. Stdlib only. |
+| `conformance/herramientas/generar_vectores.py` | how each vector was built. **Not** executed by the harness; CI checks that regenerating yields exactly the same bytes. |
+| `.github/workflows/conformance.yml` | CI: harness on Python 3.9 and 3.13, on every push/PR touching the verifier or the kit. |
 
-Ejecutar:
+Run it:
 
 ```bash
 python3 conformance/run_conformance.py
 ```
 
-Contra otro verificador (p.ej. una CLI construida desde el paquete Swift):
+Against another verifier (e.g. a CLI built from the Swift package):
 
 ```bash
 python3 conformance/run_conformance.py --verificador "./hfl-verify"
 ```
 
-Un port **no necesita** el harness Python: puede leer los JSON de
-`conformance/vectores/` directamente desde sus tests (XCTest, etc.). El
-harness es solo una forma cómoda de correrlos contra una CLI.
+A port **does not need** the Python harness: it can read the JSON files in
+`conformance/vectores/` straight from its own tests (XCTest, etc.). The
+harness is only a convenient way to run them against a CLI.
 
 ---
 
-## 2. Formato de un vector (`hfl-conformidad/1`)
+## 2. Vector format (`hfl-conformidad/1`)
 
 ```json
 {
@@ -52,270 +53,275 @@ harness es solo una forma cómoda de correrlos contra una CLI.
   "regla": "GS3/P2",
   "descripcion": "…",
   "entradas": [
-    {"nombre": "0001_s0.json", "contenido": "<texto UTF-8 exacto del fichero>",
-     "canonico": "<forma canónica, informativa>", "sha256_canonico": "<hex>"},
-    {"nombre": "0004_s3.json", "contenido_base64": "<bytes exactos en base64>"}
+    {"nombre": "0001_s0.json", "contenido": "<exact UTF-8 text of the file>",
+     "canonico": "<canonical form, informative>", "sha256_canonico": "<hex>"},
+    {"nombre": "0004_s3.json", "contenido_base64": "<exact bytes in base64>"}
   ],
   "esperado": {"valida": false, "primer_corte": 2, "motivo": "SECUENCIA"}
 }
 ```
 
-- `id` = nombre del fichero sin `.json`.
-- `entradas` = el contenido de un directorio `manifests/`. Cada una lleva
-  **exactamente uno** de `contenido` (texto; se escribe codificado en UTF-8)
-  o `contenido_base64` (bytes exactos; se usa cuando el fichero no es UTF-8
-  válido o lleva BOM). El orden de la lista **no** es el orden de
-  verificación: el verificador ordena él mismo (§3.1).
-- `canonico` / `sha256_canonico`: **informativos**, presentes en entradas
-  que el generador construyó a partir de un objeto. Sirven para depurar un
-  canonicalizador nuevo; ningún veredicto depende de ellos. En vectores
-  rotos describen el objeto tal como está (tocado), no el original.
-- `esperado` es **normativo**, y solo sus tres campos:
-  - `valida`: `true` si no hay ningún corte.
-  - `primer_corte`: índice (base 0, en el orden de §3.1) de la primera
-    entrada con algún corte; `null` si es válida.
-  - `motivo`: código (§3.3) de la **primera comprobación que falla** en esa
-    entrada; `null` si es válida.
+- `id` = the file name without `.json`.
+- `entradas` = the contents of a `manifests/` directory. Each entry carries
+  **exactly one** of `contenido` (text; written out UTF-8 encoded) or
+  `contenido_base64` (exact bytes; used when the file is not valid UTF-8 or
+  carries a BOM). The order of the list is **not** the verification order:
+  the verifier sorts them itself (§3.1).
+- `canonico` / `sha256_canonico`: **informative**, present on entries the
+  generator built from an object. They help debug a new canonicaliser; no
+  verdict depends on them. In broken vectors they describe the object as it
+  stands (tampered), not the original.
+- `esperado` is **normative**, and only its three fields:
+  - `valida`: `true` if there is no break at all.
+  - `primer_corte`: index (0-based, in the order of §3.1) of the first
+    entry with any break; `null` if the chain is valid.
+  - `motivo`: code (§3.3) of the **first check that fails** on that entry;
+    `null` if valid.
 
-Lo que un verificador diga de las entradas **posteriores** al primer corte
-es informativo: GS3 declara toda la cadena posterior SOSPECHOSA, así que no
-se exige acuerdo ahí.
+What a verifier says about entries **after** the first break is
+informative: GS3 declares the whole subsequent chain SUSPECT, so no
+agreement is required there.
 
 ---
 
-## 3. Algoritmo normativo
+## 3. Normative algorithm
 
-### 3.1 Qué entradas y en qué orden
+### 3.1 Which entries, and in what order
 
-1. Son candidatas **todas** las entradas cuyo nombre termina exactamente en
-   `.json` (sensible a mayúsculas). Todo lo demás se ignora:
-   `ANCHOR_LOG.jsonl`, `*.json.ots`, etc.
-2. Orden: ascendente por nombre, comparando **puntos de código Unicode**
-   (equivalente a comparar los bytes UTF-8). Nada de orden "natural",
-   numérico ni dependiente de la configuración regional (el de Finder no
-   sirve).
-3. Cadena vacía (cero candidatas) ⇒ `valida: true`.
+1. Candidates are **all** entries whose name ends exactly in `.json`
+   (case sensitive). Everything else is ignored: `ANCHOR_LOG.jsonl`,
+   `*.json.ots`, etc.
+2. Order: ascending by name, comparing **Unicode code points**
+   (equivalent to comparing the UTF-8 bytes). No "natural", numeric or
+   locale-dependent ordering (Finder's will not do).
+3. An empty chain (zero candidates) ⇒ `valida: true`.
 
-### 3.2 Comprobaciones por entrada, en este orden
+### 3.2 Per-entry checks, in this order
 
-Para cada entrada `i`, se aplican en orden; la primera que falla da el
-`motivo` de esa entrada.
+For each entry `i` they are applied in order; the first one that fails
+gives that entry's `motivo`.
 
-| # | código | comprobación |
+| # | code | check |
 |---|---|---|
-| 1 | `NOMBRE_INVALIDO` | el nombre casa con `^[0-9]{4}_.+\.json$` (4 dígitos ASCII, `_`, al menos un carácter, `.json`). |
-| 2 | `JSON_INVALIDO` | los bytes son UTF-8 estricto **sin BOM**, y forman **un único** valor JSON RFC 8259 (espacio en blanco permitido alrededor). Además: ningún `NaN`/`Infinity`/`-Infinity`; ningún número que no quepa en un double IEEE-754 finito (p.ej. `1e400`); ningún escape `\uD800`-`\uDFFF` sin su pareja. |
-| 3 | `CLAVE_DUPLICADA` | ningún objeto, a ninguna profundidad, repite una clave (comparando las claves ya des-escapadas: `"a"` y `"a"` son la misma). |
-| 4 | `TIPO_INVALIDO` / `CAMPO_FALTANTE` | esquema (§3.4). |
-| 5 | `AUTOHASH` | `manifest_sha256` == sha256 en hex minúsculas de la forma canónica (§5) del manifiesto **sin** la clave `manifest_sha256`. (GS2) |
-| 6 | `PREV` | `prev_manifest_sha256` == el `manifest_sha256` **declarado** de la entrada `i-1`; para `i = 0`, == `""`. (GS3) |
-| 7 | `SECUENCIA` | para `i > 0`: el número de 4 dígitos del nombre == el de la entrada `i-1` + 1. El número inicial es libre. (GS3) |
-| 8 | `CONTENIDO_RAW` | solo `verify_chain.py`, solo si los ficheros crudos están presentes localmente: su sha256 coincide con `files[].sha256`. **Ningún vector lo ejercita** (los vectores son solo manifiestos), y un port sin acceso a los crudos no lo implementa. |
+| 1 | `NOMBRE_INVALIDO` | the name matches `^[0-9]{4}_.+\.json$` (4 ASCII digits, `_`, at least one character, `.json`). |
+| 2 | `JSON_INVALIDO` | the bytes are strict UTF-8 **without BOM**, and form **a single** RFC 8259 JSON value (surrounding whitespace allowed). Also: no `NaN`/`Infinity`/`-Infinity`; no number that does not fit a finite IEEE-754 double (e.g. `1e400`); no `\uD800`-`\uDFFF` escape without its pair. |
+| 3 | `CLAVE_DUPLICADA` | no object, at any depth, repeats a key (comparing keys already un-escaped: `"a"` and `"a"` are the same). |
+| 4 | `TIPO_INVALIDO` / `CAMPO_FALTANTE` | schema (§3.4). |
+| 5 | `AUTOHASH` | `manifest_sha256` == lowercase hex sha256 of the canonical form (§5) of the manifest **without** the `manifest_sha256` key. (GS2) |
+| 6 | `PREV` | `prev_manifest_sha256` == the **declared** `manifest_sha256` of entry `i-1`; for `i = 0`, == `""`. (GS3) |
+| 7 | `SECUENCIA` | for `i > 0`: the 4-digit number in the name == that of entry `i-1` + 1. The starting number is free. (GS3) |
+| 8 | `CONTENIDO_RAW` | `verify_chain.py` only, and only if the raw files are present locally: their sha256 matches `files[].sha256`. **No vector exercises it** (the vectors are manifests only), and a port without access to the raw files does not implement it. |
 
-Notas:
+Notes:
 
-- `PREV` usa el hash **declarado** del anterior, no el recalculado. Si el
-  anterior estaba tocado sin re-hashear (r01), el corte es AUTOHASH en el
-  anterior y el siguiente no corta. Si se re-hasheó (r02), el corte se
-  desplaza al siguiente, por PREV.
-- `PREV` va antes que `SECUENCIA`: un borrado intermedio ordinario se
-  reporta como PREV (r06); SECUENCIA solo aparece primero cuando los hashes
-  se rehicieron para tapar el hueco (r07).
+- `PREV` uses the **declared** hash of the previous entry, not the
+  recomputed one. If the previous entry was tampered with and not
+  re-hashed (r01), the break is AUTOHASH on that previous entry and the
+  next one does not break. If it was re-hashed (r02), the break moves to
+  the next one, as PREV.
+- `PREV` comes before `SECUENCIA`: an ordinary intermediate deletion is
+  reported as PREV (r06); SECUENCIA only comes first when the hashes were
+  redone to cover the gap (r07).
 
-### 3.3 Códigos de motivo
+### 3.3 Reason codes
 
 `NOMBRE_INVALIDO`, `JSON_INVALIDO`, `CLAVE_DUPLICADA`, `CAMPO_FALTANTE`,
 `TIPO_INVALIDO`, `AUTOHASH`, `PREV`, `SECUENCIA`, `CONTENIDO_RAW`.
-Son el contrato: no se traducen ni se renombran.
+They are the contract: they are neither translated nor renamed.
 
-### 3.4 Esquema
+### 3.4 Schema
 
-Del formato congelado en el PREREG. Se recorre en este orden y se reporta
-el primer problema:
+From the format frozen in the PREREG. It is walked in this order and the
+first problem is reported:
 
-1. La raíz es un objeto; si no ⇒ `TIPO_INVALIDO`.
-2. Están las 8 claves de nivel superior: `session_id`,
+1. The root is an object; if not ⇒ `TIPO_INVALIDO`.
+2. All 8 top-level keys are present: `session_id`,
    `captured_at_device`, `device`, `calibration`, `files`, `end_cause`,
-   `prev_manifest_sha256`, `manifest_sha256`; si falta alguna ⇒
+   `prev_manifest_sha256`, `manifest_sha256`; if any is missing ⇒
    `CAMPO_FALTANTE`.
-3. Tipos de nivel superior ⇒ si no, `TIPO_INVALIDO`: las 6 de texto son
-   strings; `calibration` es objeto; `files` es array.
-4. `calibration` tiene `depth_scale`, `max_depth_m`, `measured_at`
-   (`CAMPO_FALTANTE`); los dos primeros son **números** (entero o decimal,
-   nunca booleano) y `measured_at` es string (`TIPO_INVALIDO`).
-5. Cada elemento de `files`, en orden: es objeto (`TIPO_INVALIDO`); tiene
-   `path`, `sha256`, `bytes` (`CAMPO_FALTANTE`); `path` y `sha256` son
-   strings y `bytes` es un **entero** ≥ 0 (`TIPO_INVALIDO`). "Entero" es
-   léxico: un número JSON sin `.` ni exponente. `1024.0` y `1e3` no son
-   enteros.
+3. Top-level types ⇒ if not, `TIPO_INVALIDO`: the 6 textual ones are
+   strings; `calibration` is an object; `files` is an array.
+4. `calibration` has `depth_scale`, `max_depth_m`, `measured_at`
+   (`CAMPO_FALTANTE`); the first two are **numbers** (integer or decimal,
+   never boolean) and `measured_at` is a string (`TIPO_INVALIDO`).
+5. Each element of `files`, in order: is an object (`TIPO_INVALIDO`); has
+   `path`, `sha256`, `bytes` (`CAMPO_FALTANTE`); `path` and `sha256` are
+   strings and `bytes` is an **integer** ≥ 0 (`TIPO_INVALIDO`). "Integer"
+   is lexical: a JSON number with no `.` and no exponent. `1024.0` and
+   `1e3` are not integers.
 
-Claves extra: **se aceptan** y entran en el hash ([DECISIÓN] §7).
-Valores: no se validan (`end_cause` fuera de `BYE|DTLS|consent`, fechas no
-ISO8601, sha256 que no sean 64 hex…) ([DECISIÓN] §7).
+Extra keys: **accepted**, and they enter the hash ([DECISIÓN] §7).
+Values: not validated (`end_cause` outside `BYE|DTLS|consent`, non-ISO8601
+dates, sha256 that are not 64 hex chars…) ([DECISIÓN] §7).
 
 ---
 
-## 4. Contrato de CLI (para correr un port con el harness)
+## 4. CLI contract (to run a port with the harness)
 
 ```
-<verificador> --dir <directorio> --json
+<verifier> --dir <directory> --json
 ```
 
-- Imprime en stdout un objeto JSON con al menos
+- Prints to stdout a JSON object with at least
   `{"valida": bool, "primer_corte": int|null, "motivo": string|null}`
-  (`verify_chain.py` añade `n_manifiestos` y `cortes`, informativos).
-- Sale con código 0 si `valida`, 1 si no. Un veredicto con código
-  incoherente cuenta como fallo.
-- Debe emitir veredicto para **cualquier** contenido del directorio: abortar
-  con una excepción ante un fichero truncado no es un veredicto.
+  (`verify_chain.py` adds `n_manifiestos` and `cortes`, informative).
+- Exits with code 0 if `valida`, 1 if not. A verdict with an inconsistent
+  exit code counts as a failure.
+- It must emit a verdict for **any** directory contents: aborting with an
+  exception on a truncated file is not a verdict.
 
 ---
 
-## 5. Forma canónica (la parte difícil de portar)
+## 5. Canonical form (the hard part to port)
 
-Definida en A1: `json.dumps(manifiesto_sin_manifest_sha256,
-sort_keys=True, separators=(",", ":"))` de Python, con su
-`ensure_ascii=True` por defecto, aplicada al **valor parseado** (no a los
-bytes). El hash es sha256 de esa cadena (ASCII puro) en hex minúsculas.
-Reformatear el fichero no cambia el hash (v07).
+Defined in A1: Python's `json.dumps(manifiesto_sin_manifest_sha256,
+sort_keys=True, separators=(",", ":"))`, with its default
+`ensure_ascii=True`, applied to the **parsed value** (not to the bytes).
+The hash is the sha256 of that string (pure ASCII) in lowercase hex.
+Reformatting the file does not change the hash (v07).
 
-Para reproducirla sin Python:
+To reproduce it without Python:
 
-- **Objetos**: claves ordenadas por punto de código Unicode; `{`, `}`, `:`
-  y `,` sin espacios.
-- **Arrays**: orden original.
-- **`true` / `false` / `null`**: literales.
-- **Strings**: entre comillas; `"` ⇒ `\"`, `\` ⇒ `\\`, y `\n` `\r` `\t`
-  `\b` `\f` en su forma corta. Cualquier otro carácter fuera de
-  `0x20`-`0x7E` ⇒ `\uXXXX` con hex **en minúsculas** (incluido `0x7F` y los
-  de control); fuera del BMP ⇒ par de surrogados (`😀` ⇒ `😀`).
-  `/` **no** se escapa. **No** se normaliza Unicode: `ñ` (U+00F1) y `n` +
-  U+0303 son distintos y así deben quedar (v06). Trabaja sobre escalares
-  Unicode, no sobre `Character` de Swift.
-- **Enteros** (número JSON sin `.` ni exponente): precisión arbitraria,
-  dígitos decimales sin ceros a la izquierda, `-0` ⇒ `0`. `9007199254740993`
-  (> 2^53) debe sobrevivir exacto (v06): no lo pases por `Double`.
-- **Decimales** (con `.` o exponente): se parsean a double IEEE-754 (redondeo
-  al más cercano) y se imprimen como `repr()` de Python: los dígitos más
-  cortos que reproducen el double; notación posicional si
-  1e-4 ≤ |x| < 1e16, con al menos un decimal (`2e3` ⇒ `2000.0`, `1.50` ⇒
-  `1.5`, `-0.0` ⇒ `-0.0`); si no, científica con exponente con signo y al
-  menos 2 dígitos y sin `.0` sobrante (`0.00001` ⇒ `1e-05`, `1E16` ⇒
-  `1e+16`). No des por hecho que `Double.description` de Swift coincide
-  en los umbrales de notación: compruébalo con v06.
+- **Objects**: keys sorted by Unicode code point; `{`, `}`, `:` and `,`
+  with no spaces.
+- **Arrays**: original order.
+- **`true` / `false` / `null`**: literals.
+- **Strings**: double-quoted; `"` ⇒ `\"`, `\` ⇒ `\\`, and `\n` `\r` `\t`
+  `\b` `\f` in their short form. Any other character outside
+  `0x20`-`0x7E` ⇒ `\uXXXX` with **lowercase** hex (including `0x7F` and
+  the control characters); outside the BMP ⇒ a surrogate pair
+  (`😀` ⇒ `\ud83d\ude00`). `/` is **not** escaped. Unicode is **not**
+  normalised: `ñ` (U+00F1) and `n` + U+0303 are different and must stay
+  that way (v06). Work on Unicode scalars, not on Swift `Character`s.
+- **Integers** (a JSON number with no `.` and no exponent): arbitrary
+  precision, decimal digits with no leading zeros, `-0` ⇒ `0`.
+  `9007199254740993` (> 2^53) must survive exactly (v06): do not put it
+  through a `Double`.
+- **Decimals** (with `.` or an exponent): parsed to an IEEE-754 double
+  (round to nearest) and printed as Python's `repr()`: the shortest digits
+  that round-trip the double; positional notation if
+  1e-4 ≤ |x| < 1e16, with at least one decimal place (`2e3` ⇒ `2000.0`,
+  `1.50` ⇒ `1.5`, `-0.0` ⇒ `-0.0`); otherwise scientific, with a signed
+  exponent of at least 2 digits and no trailing `.0` (`0.00001` ⇒ `1e-05`,
+  `1E16` ⇒ `1e+16`). Do not assume Swift's `Double.description` agrees at
+  the notation thresholds: check it with v06.
 
-Trampas conocidas para un port Swift:
+Known traps for a Swift port:
 
-- `JSONSerialization` escapa `/` como `\/`, no distingue `7` de `7.0`
-  (`NSNumber`) y pierde precisión en enteros > 2^53. **No sirve tal cual**
-  para canonicalizar; hace falta un parser que conserve la forma léxica de
-  los números (o al menos entero-vs-decimal) y un serializador propio.
-- `JSONSerialization` / `JSONDecoder` aceptan BOM y, según versión, claves
-  duplicadas; el algoritmo exige rechazarlos (r16, r23).
-- `JSONEncoder` con `.sortedKeys` no garantiza el orden por punto de código
-  ni el formato de números de §5.
-- No ordenes nombres de fichero con `localizedStandardCompare`.
+- `JSONSerialization` escapes `/` as `\/`, does not distinguish `7` from
+  `7.0` (`NSNumber`) and loses precision on integers > 2^53. **It is not
+  usable as-is** for canonicalisation; you need a parser that preserves the
+  lexical form of numbers (or at least integer-vs-decimal) and a
+  serialiser of your own.
+- `JSONSerialization` / `JSONDecoder` accept a BOM and, depending on the
+  version, duplicate keys; the algorithm requires rejecting them (r16,
+  r23).
+- `JSONEncoder` with `.sortedKeys` guarantees neither code-point ordering
+  nor the number formatting of §5.
+- Do not sort file names with `localizedStandardCompare`.
 
 ---
 
-## 6. Los vectores, uno a uno
+## 6. The vectors, one by one
 
-Entre paréntesis, la regla del PREREG que ejercita.
+In parentheses, the PREREG rule each one exercises.
 
-### Válidos
+### Valid
 
-| id | qué fija |
+| id | what it fixes |
 |---|---|
-| `v01_genesis_unica` | Un solo manifiesto con prev `""`. Válido. Recordatorio de P5: una cadena fabricada de longitud 1 es igual de autoconsistente; solo el ancla externa la distingue. (GS3) |
-| `v02_cadena_cuatro` | Cadena honesta de 4. Lleva al lado `ANCHOR_LOG.jsonl` y un `.json.ots` binario que **deben ignorarse**. (GS2+GS3) |
-| `v03_cadena_vacia` | Cero manifiestos ⇒ válida, `primer_corte: null`. Veredicto vacuo: borrar la cadena entera solo lo ve el ancla. |
-| `v04_timestamp_retrocede` | El `captured_at_device` del índice 2 es anterior al del 1, con la cadena sellada honestamente en ese orden. El PREREG declara ese reloj "NO FIABLE, se guarda igual" y GS3 se rige por el orden de sellado real ⇒ **válida**. Rechazarla es no conforme. (GS3/P3) |
-| `v05_truncada_cola_prefijo_valido` | Faltan los dos últimos de una cadena de 4. Lo que queda es un prefijo íntegro ⇒ **válida localmente**. Punto ciego declarado: truncar por la cola solo lo detecta el ancla (GS5). El vector existe para que nadie pretenda detectarlo en local. |
-| `v06_canonicalizacion` | Cadena de 3 escrita a mano con todas las trampas de §5: `ó` escapado, `ñ`/`ú` literales, `ñ` NFC y NFD, emoji, `"`, `/`, `\`, tabulador, control `\u0001`, números `1.50`, `2e3`, `-0.0`, `0.00001`, `1E16`, `7`, `0`, `9007199254740993`, `files` vacío. Cada entrada trae su `canonico`. **El primer vector que debe pasar un port.** (GS2/A1) |
-| `v07_reformateo_no_rompe` | Mismos manifiestos con otro orden de claves, sin sangría, con espacios alrededor y `s` en un nombre de clave ⇒ válida. (A1) |
-| `v08_numeracion_desde_0000` | Numeración 0000, 0001, 0002 ⇒ válida: el número inicial es libre. |
+| `v01_genesis_unica` | A single manifest with prev `""`. Valid. A reminder of P5: a fabricated chain of length 1 is just as self-consistent; only the external anchor tells them apart. (GS3) |
+| `v02_cadena_cuatro` | An honest chain of 4. It carries an `ANCHOR_LOG.jsonl` and a binary `.json.ots` alongside, which **must be ignored**. (GS2+GS3) |
+| `v03_cadena_vacia` | Zero manifests ⇒ valid, `primer_corte: null`. A vacuous verdict: deleting the entire chain is visible only to the anchor. |
+| `v04_timestamp_retrocede` | The `captured_at_device` of index 2 is earlier than that of index 1, with the chain honestly sealed in that order. The PREREG declares that clock "NOT RELIABLE, stored anyway" and GS3 is governed by the real sealing order ⇒ **valid**. Rejecting it is non-conformant. (GS3/P3) |
+| `v05_truncada_cola_prefijo_valido` | The last two of a chain of 4 are missing. What remains is an intact prefix ⇒ **locally valid**. A declared blind spot: truncation from the tail is detected only by the anchor (GS5). The vector exists so that nobody claims to detect it locally. |
+| `v06_canonicalizacion` | A chain of 3 written by hand with every trap in §5: an escaped `ó`, literal `ñ`/`ú`, `ñ` in NFC and NFD, an emoji, `"`, `/`, `\`, a tab, the control character `\u0001`, the numbers `1.50`, `2e3`, `-0.0`, `0.00001`, `1E16`, `7`, `0`, `9007199254740993`, an empty `files`. Each entry carries its `canonico`. **The first vector a port must pass.** (GS2/A1) |
+| `v07_reformateo_no_rompe` | The same manifests with a different key order, no indentation, surrounding whitespace and an `s` in a key name ⇒ valid. (A1) |
+| `v08_numeracion_desde_0000` | Numbering 0000, 0001, 0002 ⇒ valid: the starting number is free. |
 
-### Rotos
+### Broken
 
-| id | esperado | qué fija |
+| id | expected | what it fixes |
 |---|---|---|
-| `r01_entrada_tocada` | 1 `AUTOHASH` | `device` del índice 1 cambiado sin re-hashear. El 2 no corta: enlaza con el hash declarado. (GS2) |
-| `r02_entrada_tocada_rehasheada` | 2 `PREV` | Igual, pero el atacante re-hashea el 1: el corte se desplaza al 2. (GS3) |
-| `r03_prev_roto` | 2 `PREV` | prev del 2 apunta a un hash ajeno (re-hasheado para aislar el enlace). (GS3) |
-| `r04_genesis_con_prev` | 0 `PREV` | El génesis declara un predecesor. "Vacío SOLO en la sesión 0". (GS3) |
-| `r05_orden_alterado` | 1 `PREV` | Los manifiestos 1 y 2 intercambian su número de secuencia. Contenido intacto, orden no. (GS3/P3) |
-| `r06_hueco_borrado` | 1 `PREV` | Borrado el 0002 de 4. (GS3/P2) |
-| `r07_latido_ausente` | 2 `SECUENCIA` | Falta el 0003 y el 0004 se re-encadenó y re-hasheó para apuntar al 0002: los hashes cuadran. La única huella local es el salto 0002→0004 en la numeración de sellado. "Un hueco … es KILL". (GS3/P2) |
-| `r08_numero_duplicado` | 2 `SECUENCIA` | Dos ficheros con el número 0002, bien encadenados entre sí. Dos sesiones no ocupan un mismo puesto de sellado. (GS3) |
-| `r09_manifiesto_duplicado` | 2 `PREV` | El manifiesto 1 repetido tal cual como 0003: autoconsistente, pero su prev apunta al 0. (GS3) |
-| `r10_campo_faltante` | 1 `CAMPO_FALTANTE` | Falta `end_cause`, re-hasheado para que GS2 cuadre. (formato congelado) |
-| `r11_genesis_sin_prev` | 0 `CAMPO_FALTANTE` | El génesis **omite** `prev_manifest_sha256` en lugar de llevarlo vacío. Ausente ≠ vacío. (formato/GS3) |
-| `r12_sin_manifest_sha256` | 2 `CAMPO_FALTANTE` | Manifiesto nunca cerrado: sin `manifest_sha256`. (formato/GS1) |
-| `r13_tipo_invalido` | 1 `TIPO_INVALIDO` | `files[0].bytes` es `"1024"` (string), re-hasheado. (formato) |
-| `r14_truncada_media_escritura` | 3 `JSON_INVALIDO` | El último fichero cortado a mitad de escritura (la app murió al cerrar); prefijo válido. Hay que dar veredicto, no abortar. (GS1) |
-| `r15_truncada_utf8` | 3 `JSON_INVALIDO` | Igual, cortado entre los dos bytes de `ñ`: ni siquiera es UTF-8. En base64. (GS1) |
-| `r16_clave_duplicada` | 1 `CLAVE_DUPLICADA` | `end_cause` dos veces (`BYE`, `DTLS`); el hash cuadra con "gana la última" (Python). Otro parser vería otro manifiesto: un sello no puede ser ambiguo. (GS2) |
-| `r17_nombre_invalido` | 2 `NOMBRE_INVALIDO` | `notas.json` (`{}`) junto a una cadena válida. Todo `*.json` es candidato; uno fuera de `NNNN_<id>.json` no tiene puesto de sellado. |
-| `r18_nan` | 1 `JSON_INVALIDO` | `depth_scale: NaN`, hash calculado como lo haría Python. No es JSON. |
-| `r19_timestamps_intercambiados` | 1 `AUTOHASH` | Intercambio de `captured_at_device` entre 1 y 2 **después** de sellar, sin re-hashear. Contraste con v04: un reloj que retrocede al capturar es legal; re-fechar lo sellado no. (GS2/P3) |
-| `r20_raiz_no_objeto` | 0 `TIPO_INVALIDO` | El fichero es `[]`. JSON válido, manifiesto no. |
-| `r21_campo_faltante_en_files` | 1 `CAMPO_FALTANTE` | `files[0]` sin `sha256`, re-hasheado. Sin él GS2 no tiene contra qué comprobar el crudo. |
-| `r22_genesis_tocada` | 0 `AUTOHASH` | `end_cause` del génesis cambiado sin re-hashear. (GS2) |
-| `r23_bom_utf8` | 0 `JSON_INVALIDO` | Génesis correcto precedido de BOM (EF BB BF). Unas librerías lo toleran y otras no ⇒ se rechaza. |
-| `r24_numero_no_finito` | 1 `JSON_INVALIDO` | `max_depth_m: 1e400`: gramática válida, pero desborda a infinito y Python lo re-emitiría como `Infinity`. |
-| `r25_surrogado_suelto` | 1 `JSON_INVALIDO` | `\ud800` sin pareja en `device`: Python lo acepta, Swift no puede ni representarlo. |
-| `r26_duplicada_y_json_invalido` | 1 `JSON_INVALIDO` | `measured_at` repetida al principio del texto y una `}` sobrante al final. Fija la precedencia JSON_INVALIDO > CLAVE_DUPLICADA: un parser que aborte en la primera rareza diría CLAVE_DUPLICADA. |
+| `r01_entrada_tocada` | 1 `AUTOHASH` | `device` of index 1 changed without re-hashing. Index 2 does not break: it links to the declared hash. (GS2) |
+| `r02_entrada_tocada_rehasheada` | 2 `PREV` | Same, but the attacker re-hashes index 1: the break moves to index 2. (GS3) |
+| `r03_prev_roto` | 2 `PREV` | prev of index 2 points at a foreign hash (re-hashed to isolate the link). (GS3) |
+| `r04_genesis_con_prev` | 0 `PREV` | The genesis declares a predecessor. "Empty ONLY in session 0". (GS3) |
+| `r05_orden_alterado` | 1 `PREV` | Manifests 1 and 2 swap their sequence number. Content intact, order not. (GS3/P3) |
+| `r06_hueco_borrado` | 1 `PREV` | 0002 of 4 deleted. (GS3/P2) |
+| `r07_latido_ausente` | 2 `SECUENCIA` | 0003 is missing and 0004 was re-chained and re-hashed to point at 0002: the hashes add up. The only local trace is the 0002→0004 jump in the sealing numbering. "A gap … is KILL". (GS3/P2) |
+| `r08_numero_duplicado` | 2 `SECUENCIA` | Two files numbered 0002, correctly chained to each other. Two sessions do not occupy the same sealing slot. (GS3) |
+| `r09_manifiesto_duplicado` | 2 `PREV` | Manifest 1 repeated verbatim as 0003: self-consistent, but its prev points at index 0. (GS3) |
+| `r10_campo_faltante` | 1 `CAMPO_FALTANTE` | `end_cause` is missing, re-hashed so that GS2 adds up. (frozen format) |
+| `r11_genesis_sin_prev` | 0 `CAMPO_FALTANTE` | The genesis **omits** `prev_manifest_sha256` instead of carrying it empty. Absent ≠ empty. (format/GS3) |
+| `r12_sin_manifest_sha256` | 2 `CAMPO_FALTANTE` | A manifest never closed: no `manifest_sha256`. (format/GS1) |
+| `r13_tipo_invalido` | 1 `TIPO_INVALIDO` | `files[0].bytes` is `"1024"` (a string), re-hashed. (format) |
+| `r14_truncada_media_escritura` | 3 `JSON_INVALIDO` | The last file cut off mid-write (the app died while closing); valid prefix. A verdict is required, not an abort. (GS1) |
+| `r15_truncada_utf8` | 3 `JSON_INVALIDO` | Same, cut between the two bytes of `ñ`: it is not even UTF-8. In base64. (GS1) |
+| `r16_clave_duplicada` | 1 `CLAVE_DUPLICADA` | `end_cause` twice (`BYE`, `DTLS`); the hash matches under "last one wins" (Python). Another parser would see a different manifest: a seal cannot be ambiguous. (GS2) |
+| `r17_nombre_invalido` | 2 `NOMBRE_INVALIDO` | `notas.json` (`{}`) next to a valid chain. Every `*.json` is a candidate; one outside `NNNN_<id>.json` has no sealing slot. |
+| `r18_nan` | 1 `JSON_INVALIDO` | `depth_scale: NaN`, with the hash computed the way Python would. It is not JSON. |
+| `r19_timestamps_intercambiados` | 1 `AUTOHASH` | `captured_at_device` swapped between 1 and 2 **after** sealing, without re-hashing. Contrast with v04: a clock that goes backwards at capture time is legal; re-dating what was sealed is not. (GS2/P3) |
+| `r20_raiz_no_objeto` | 0 `TIPO_INVALIDO` | The file is `[]`. Valid JSON, not a manifest. |
+| `r21_campo_faltante_en_files` | 1 `CAMPO_FALTANTE` | `files[0]` without `sha256`, re-hashed. Without it GS2 has nothing to check the raw file against. |
+| `r22_genesis_tocada` | 0 `AUTOHASH` | `end_cause` of the genesis changed without re-hashing. (GS2) |
+| `r23_bom_utf8` | 0 `JSON_INVALIDO` | A correct genesis preceded by a BOM (EF BB BF). Some libraries tolerate it and others do not ⇒ it is rejected. |
+| `r24_numero_no_finito` | 1 `JSON_INVALIDO` | `max_depth_m: 1e400`: valid grammar, but it overflows to infinity and Python would re-emit it as `Infinity`. |
+| `r25_surrogado_suelto` | 1 `JSON_INVALIDO` | `\ud800` without its pair in `device`: Python accepts it, Swift cannot even represent it. |
+| `r26_duplicada_y_json_invalido` | 1 `JSON_INVALIDO` | `measured_at` repeated near the start of the text and a stray `}` at the end. It fixes the precedence JSON_INVALIDO > CLAVE_DUPLICADA: a parser that aborts at the first oddity would say CLAVE_DUPLICADA. |
 
 ---
 
-## 7. Decisiones de interpretación (para revisión del dueño)
+## 7. Interpretation decisions (for the owner's review)
 
-El PREREG es la autoridad; estas son las lecturas que el kit fija donde el
-texto no baja a ese detalle. Cambiar cualquiera es un cambio de contrato:
-se regeneran los vectores y se anota aquí.
+The PREREG is the authority; these are the readings the kit fixes where
+the text does not go down to that level of detail. Changing any of them is
+a change of contract: the vectors are regenerated and it is recorded here.
 
-1. **"Latido" = número de secuencia de sellado.** El PREREG no define
-   "latido". El kit lo interpreta como el pulso `NNNN` de los nombres de
-   fichero, que el docstring de `verify_chain.py` declara "orden de sellado
-   (no reloj de dispositivo)". Un latido ausente es un salto en esa
-   numeración. Si "latido" se refiere a otra cosa (p.ej. un evento
-   periódico de la bitácora iPhone), hace falta un vector nuevo.
-2. **Reloj de dispositivo que retrocede ⇒ válida** (v04), porque el PREREG
-   declara ese reloj no fiable y P3 lo trata como algo que **no** debe
-   romper el orden de sellado.
-3. **Truncado de cola y cadena vacía ⇒ válidas localmente** (v03, v05).
-   No es debilidad del verificador sino límite de cualquier verificador
-   local, igual que P5 en A4: solo el ancla ve lo que ya no está.
-4. **Número inicial libre** (v08): el histórico usó 0000 y 0001.
-5. **Claves extra aceptadas.** El PREREG congela el formato "byte a byte",
-   pero GS7 prevé manifiestos de ENMIENDA cuyo formato no está fijado; ser
-   estricto aquí podría rechazar una enmienda legítima. Entran en el hash,
-   así que no pueden añadirse después del sellado. Pendiente de decisión.
-6. **Valores no validados** (`end_cause` fuera del enumerado, fechas,
-   formato de hashes de fichero). El kit verifica integridad y forma, no
-   semántica. Pendiente de decisión.
-7. **JSON estricto** (BOM, NaN, desbordes, surrogados sueltos, claves
-   duplicadas ⇒ rechazo): no lo dice el PREREG; se exige porque cada uno de
-   esos casos hace que dos verificadores honestos discrepen sobre el mismo
-   fichero, que es justo lo que este kit existe para impedir.
+1. **"Heartbeat" = sealing sequence number.** The PREREG does not define
+   "latido" (heartbeat). The kit reads it as the `NNNN` pulse in the file
+   names, which `verify_chain.py`'s docstring declares to be "sealing order
+   (not device clock)". A missing heartbeat is a jump in that numbering.
+   If "latido" means something else (e.g. a periodic event in the iPhone
+   log), a new vector is needed.
+2. **A device clock that goes backwards ⇒ valid** (v04), because the
+   PREREG declares that clock unreliable and P3 treats it as something
+   that must **not** break the sealing order.
+3. **Tail truncation and an empty chain ⇒ locally valid** (v03, v05).
+   This is not a weakness of the verifier but the limit of any local
+   verifier, just like P5 in A4: only the anchor sees what is no longer
+   there.
+4. **Free starting number** (v08): the history used 0000 and 0001.
+5. **Extra keys accepted.** The PREREG freezes the format "byte for byte",
+   but GS7 anticipates AMENDMENT manifests whose format is not fixed;
+   being strict here could reject a legitimate amendment. They enter the
+   hash, so they cannot be added after sealing. Decision pending.
+6. **Values not validated** (`end_cause` outside the enumeration, dates,
+   file hash format). The kit verifies integrity and form, not semantics.
+   Decision pending.
+7. **Strict JSON** (BOM, NaN, overflows, lone surrogates, duplicate keys
+   ⇒ rejection): the PREREG does not say so; it is required because each
+   of those cases makes two honest verifiers disagree about the same file,
+   which is precisely what this kit exists to prevent.
 
-8. **Fuera del kit, encontrado al leer el código:** el docstring original
-   de `verify_chain.py` decía que la comprobación de crudo verifica "sha256
-   and byte count" y que se salta "with a warning". El código nunca comparó
-   `bytes` ni avisa. No lo destapa ningún vector (los vectores no llevan
-   crudo) y no se ha tocado: el docstring ahora dice lo que el código hace.
-   Arreglarlo es un cambio aparte.
+8. **Outside the kit, found while reading the code:** the original
+   docstring of `verify_chain.py` said the raw check verifies "sha256
+   and byte count" and that it skips "with a warning". The code never
+   compared `bytes` and never warns. No vector exposes it (the vectors
+   carry no raw files) and it was left untouched: the docstring now says
+   what the code does. Fixing it is a separate change.
 
 ---
 
-## 8. Reglas del kit
+## 8. Rules of the kit
 
-- Los vectores no se editan a mano. Se cambia el generador, se regenera, se
-  actualiza `SHA256SUMS` y se justifica aquí. La CI comprueba que el
-  generador reproduce los bytes commiteados.
-- Un vector que falla contra `verify_chain.py` **nunca** se arregla
-  ablandando el vector ni el verificador: se arregla el verificador, en un
-  commit propio, y el vector queda como test de regresión (GS6: el control
-  tiene que poder fallar).
-- El harness también tiene control negativo: si un veredicto coincidiera a
-  la vez con el esperado y con su contrario, el vector cuenta como fallo.
+- The vectors are not edited by hand. You change the generator, regenerate,
+  update `SHA256SUMS` and justify it here. CI checks that the generator
+  reproduces the committed bytes.
+- A vector that fails against `verify_chain.py` is **never** fixed by
+  softening the vector or the verifier: the verifier is fixed, in a commit
+  of its own, and the vector stays as a regression test (GS6: the control
+  has to be able to fail).
+- The harness also has a negative control: if a verdict matched both the
+  expected one and its opposite at the same time, the vector counts as a
+  failure.
