@@ -1,0 +1,308 @@
+SALIDA REAL · 2026-12-15 16:55:34Z · Linux 6.8.0-138-generic GNU/Linux · repo human-feed-ledger · sin swift en esta máquina (ver README)
+corrido con:  ./correr.sh      (y el detalle, abajo, con  ./correr.sh -v)
+
+bitácora · nueve ataques con nombre · Python 3.12.3 · 2026-12-15T16:55:34Z
+verificar.py sha256 a80e3719b56cc83c…  (copia byte a byte del verificador de modulos/bitacora/)
+
+CASO                       ESPERADO  SEQ     VEREDICTO
+---------------------------------------------------------------------------
+limpia                     INTEGRA   -       PASA   (0 fallo(s) informado(s))
+byte_seq5000               FALLA     19      PASA   (3 fallo(s) informado(s))
+rehash_seq5000             FALLA     20      PASA   (2 fallo(s) informado(s))
+borrada_seq7000            FALLA     27      PASA   (3 fallo(s) informado(s))
+intercambiadas_6000_6001   FALLA     24      PASA   (4 fallo(s) informado(s))
+cierre_truncado            FALLA     12      PASA   (8 fallo(s) informado(s))
+manifiesto_editado         FALLA     -       PASA   (2 fallo(s) informado(s))
+sesion_ajena               FALLA     3       PASA   (3 fallo(s) informado(s))
+sin_evidencia_a_mano       FALLA     19      PASA   (3 fallo(s) informado(s))
+kill9                      INTEGRA   -       PASA   (0 fallo(s) informado(s))
+---------------------------------------------------------------------------
+TOTAL: 10 PASA / 0 FALLA   (10 casos = 1 control limpio + 8 manipulaciones + kill9)
+
+===========================================================================
+DETALLE: salida íntegra del verificador caso por caso ( ./correr.sh -v )
+===========================================================================
+bitácora · nueve ataques con nombre · Python 3.12.3 · 2026-12-15T16:55:35Z
+verificar.py sha256 a80e3719b56cc83c…  (copia byte a byte del verificador de modulos/bitacora/)
+
+CASO                       ESPERADO  SEQ     VEREDICTO
+---------------------------------------------------------------------------
+######## fixtures/limpia
+verificar_bitacora · carpeta <repo>/tests/bitacora/fixtures/limpia
+sesiones: 5 · entradas: 37 · última seq: 37
+  s20261103T141352890Z         seq      1…5      n=5      latidos=3    CERRADA   2026-11-03T14:13:52.892Z → 2026-11-03T14:14:29.371Z  (periodo 10 s)
+  s20261103T141733762Z         seq      6…9      n=4      latidos=2    CERRADA   2026-11-03T14:17:33.765Z → 2026-11-03T14:17:57.950Z  (periodo 10 s)
+  s20261103T142337327Z         seq     10…13     n=4      latidos=2    CERRADA   2026-11-03T14:23:37.330Z → 2026-11-03T14:24:00.657Z  (periodo 10 s)
+  s20261103T144336771Z         seq     14…15     n=2      latidos=1    SIN CIERRE  2026-11-03T14:43:36.774Z → 2026-11-03T14:43:46.851Z  (periodo 10 s)
+  s20261103T144442119Z         seq     16…37     n=22     latidos=4    CERRADA   2026-11-03T14:44:42.122Z → 2026-11-03T14:45:24.552Z  (periodo 10 s)
+
+LATIDOS (RESETWATCH): 0 hueco(s) > 2×periodo
+  INFO sesión s20261103T144336771Z terminó SIN sesionFin (última seq 15); s20261103T144442119Z empieza 55.3 s después de su última entrada
+
+MANIFIESTOS: 5
+  0001_s20261103T141352890Z.json seq 1…5 n=5 end_cause=normal manifest_sha256=5b074e2dc5d42bf8…
+  0002_s20261103T141733762Z.json seq 6…9 n=4 end_cause=normal manifest_sha256=ebd4bcab911a362b…
+  0003_s20261103T142337327Z.json seq 10…13 n=4 end_cause=normal manifest_sha256=0c3494cad2eacea4…
+  0004_s20261103T144336771Z.json seq 14…15 n=2 end_cause=interrumpida manifest_sha256=0a05494d0f2731ae…
+  0005_s20261103T144442119Z.json seq 16…37 n=22 end_cause=normal manifest_sha256=7a0fa6a8bc6b8307…
+
+FALLOS: 0
+CABEZA DE CADENA (para anclar): manifiesto 0005_s20261103T144442119Z.json sha256 7a0fa6a8bc6b83072bde608a0a4d0410b004407bf1f93fd96b6553b91f843560
+VEREDICTO: CADENA ÍNTEGRA
+limpia                     INTEGRA   -       PASA   (0 fallo(s) informado(s))
+######## fixtures/byte_seq5000
+verificar_bitacora · carpeta <repo>/tests/bitacora/fixtures/byte_seq5000
+sesiones: 5 · entradas: 36 · última seq: 37
+  s20261103T141352890Z         seq      1…5      n=5      latidos=3    CERRADA   2026-11-03T14:13:52.892Z → 2026-11-03T14:14:29.371Z  (periodo 10 s)
+  s20261103T141733762Z         seq      6…9      n=4      latidos=2    CERRADA   2026-11-03T14:17:33.765Z → 2026-11-03T14:17:57.950Z  (periodo 10 s)
+  s20261103T142337327Z         seq     10…13     n=4      latidos=2    CERRADA   2026-11-03T14:23:37.330Z → 2026-11-03T14:24:00.657Z  (periodo 10 s)
+  s20261103T144336771Z         seq     14…15     n=2      latidos=1    SIN CIERRE  2026-11-03T14:43:36.774Z → 2026-11-03T14:43:46.851Z  (periodo 10 s)
+  s20261103T144442119Z         seq     16…37     n=21     latidos=4    CERRADA   2026-11-03T14:44:42.122Z → 2026-11-03T14:45:24.552Z  (periodo 10 s)
+
+LATIDOS (RESETWATCH): 0 hueco(s) > 2×periodo
+  INFO sesión s20261103T144336771Z terminó SIN sesionFin (última seq 15); s20261103T144442119Z empieza 55.3 s después de su última entrada
+
+MANIFIESTOS: 5
+  0001_s20261103T141352890Z.json seq 1…5 n=5 end_cause=normal manifest_sha256=5b074e2dc5d42bf8…
+  0002_s20261103T141733762Z.json seq 6…9 n=4 end_cause=normal manifest_sha256=ebd4bcab911a362b…
+  0003_s20261103T142337327Z.json seq 10…13 n=4 end_cause=normal manifest_sha256=0c3494cad2eacea4…
+  0004_s20261103T144336771Z.json seq 14…15 n=2 end_cause=interrumpida manifest_sha256=0a05494d0f2731ae…
+  0005_s20261103T144442119Z.json seq 16…37 n=22 end_cause=normal manifest_sha256=7a0fa6a8bc6b8307…
+
+FALLOS: 3
+  FALLO seq=19 sesión=s20261103T144442119Z línea=4 · hash: declarado 62e6facad026… recalculado b0139532d27e…
+  FALLO seq=37 sesión=s20261103T144442119Z línea=0 · manifiesto 0005_s20261103T144442119Z.json: sha256/bytes del fichero ≠ manifiesto (GS2)
+  FALLO seq=37 sesión=s20261103T144442119Z línea=0 · manifiesto 0005_s20261103T144442119Z.json: n_entradas declarado 22 ≠ fichero 21
+
+PRIMER FALLO: seq 19 (sesión s20261103T144442119Z, línea 4)
+CABEZA DE CADENA (para anclar): manifiesto 0005_s20261103T144442119Z.json sha256 7a0fa6a8bc6b83072bde608a0a4d0410b004407bf1f93fd96b6553b91f843560
+VEREDICTO: FALLA
+byte_seq5000               FALLA     19      PASA   (3 fallo(s) informado(s))
+######## fixtures/rehash_seq5000
+verificar_bitacora · carpeta <repo>/tests/bitacora/fixtures/rehash_seq5000
+sesiones: 5 · entradas: 37 · última seq: 37
+  s20261103T141352890Z         seq      1…5      n=5      latidos=3    CERRADA   2026-11-03T14:13:52.892Z → 2026-11-03T14:14:29.371Z  (periodo 10 s)
+  s20261103T141733762Z         seq      6…9      n=4      latidos=2    CERRADA   2026-11-03T14:17:33.765Z → 2026-11-03T14:17:57.950Z  (periodo 10 s)
+  s20261103T142337327Z         seq     10…13     n=4      latidos=2    CERRADA   2026-11-03T14:23:37.330Z → 2026-11-03T14:24:00.657Z  (periodo 10 s)
+  s20261103T144336771Z         seq     14…15     n=2      latidos=1    SIN CIERRE  2026-11-03T14:43:36.774Z → 2026-11-03T14:43:46.851Z  (periodo 10 s)
+  s20261103T144442119Z         seq     16…37     n=22     latidos=4    CERRADA   2026-11-03T14:44:42.122Z → 2026-11-03T14:45:24.552Z  (periodo 10 s)
+
+LATIDOS (RESETWATCH): 0 hueco(s) > 2×periodo
+  INFO sesión s20261103T144336771Z terminó SIN sesionFin (última seq 15); s20261103T144442119Z empieza 55.3 s después de su última entrada
+
+MANIFIESTOS: 5
+  0001_s20261103T141352890Z.json seq 1…5 n=5 end_cause=normal manifest_sha256=5b074e2dc5d42bf8…
+  0002_s20261103T141733762Z.json seq 6…9 n=4 end_cause=normal manifest_sha256=ebd4bcab911a362b…
+  0003_s20261103T142337327Z.json seq 10…13 n=4 end_cause=normal manifest_sha256=0c3494cad2eacea4…
+  0004_s20261103T144336771Z.json seq 14…15 n=2 end_cause=interrumpida manifest_sha256=0a05494d0f2731ae…
+  0005_s20261103T144442119Z.json seq 16…37 n=22 end_cause=normal manifest_sha256=7a0fa6a8bc6b8307…
+
+FALLOS: 2
+  FALLO seq=20 sesión=s20261103T144442119Z línea=5 · prevHash: no encadena con la entrada anterior
+  FALLO seq=37 sesión=s20261103T144442119Z línea=0 · manifiesto 0005_s20261103T144442119Z.json: sha256/bytes del fichero ≠ manifiesto (GS2)
+
+PRIMER FALLO: seq 20 (sesión s20261103T144442119Z, línea 5)
+CABEZA DE CADENA (para anclar): manifiesto 0005_s20261103T144442119Z.json sha256 7a0fa6a8bc6b83072bde608a0a4d0410b004407bf1f93fd96b6553b91f843560
+VEREDICTO: FALLA
+rehash_seq5000             FALLA     20      PASA   (2 fallo(s) informado(s))
+######## fixtures/borrada_seq7000
+verificar_bitacora · carpeta <repo>/tests/bitacora/fixtures/borrada_seq7000
+sesiones: 5 · entradas: 36 · última seq: 37
+  s20261103T141352890Z         seq      1…5      n=5      latidos=3    CERRADA   2026-11-03T14:13:52.892Z → 2026-11-03T14:14:29.371Z  (periodo 10 s)
+  s20261103T141733762Z         seq      6…9      n=4      latidos=2    CERRADA   2026-11-03T14:17:33.765Z → 2026-11-03T14:17:57.950Z  (periodo 10 s)
+  s20261103T142337327Z         seq     10…13     n=4      latidos=2    CERRADA   2026-11-03T14:23:37.330Z → 2026-11-03T14:24:00.657Z  (periodo 10 s)
+  s20261103T144336771Z         seq     14…15     n=2      latidos=1    SIN CIERRE  2026-11-03T14:43:36.774Z → 2026-11-03T14:43:46.851Z  (periodo 10 s)
+  s20261103T144442119Z         seq     16…37     n=21     latidos=4    CERRADA   2026-11-03T14:44:42.122Z → 2026-11-03T14:45:24.552Z  (periodo 10 s)
+
+LATIDOS (RESETWATCH): 0 hueco(s) > 2×periodo
+  INFO sesión s20261103T144336771Z terminó SIN sesionFin (última seq 15); s20261103T144442119Z empieza 55.3 s después de su última entrada
+
+MANIFIESTOS: 5
+  0001_s20261103T141352890Z.json seq 1…5 n=5 end_cause=normal manifest_sha256=5b074e2dc5d42bf8…
+  0002_s20261103T141733762Z.json seq 6…9 n=4 end_cause=normal manifest_sha256=ebd4bcab911a362b…
+  0003_s20261103T142337327Z.json seq 10…13 n=4 end_cause=normal manifest_sha256=0c3494cad2eacea4…
+  0004_s20261103T144336771Z.json seq 14…15 n=2 end_cause=interrumpida manifest_sha256=0a05494d0f2731ae…
+  0005_s20261103T144442119Z.json seq 16…37 n=22 end_cause=normal manifest_sha256=7a0fa6a8bc6b8307…
+
+FALLOS: 3
+  FALLO seq=27 sesión=s20261103T144442119Z línea=12 · seq: esperada 27, hay 28; prevHash: no encadena con la entrada anterior
+  FALLO seq=37 sesión=s20261103T144442119Z línea=0 · manifiesto 0005_s20261103T144442119Z.json: sha256/bytes del fichero ≠ manifiesto (GS2)
+  FALLO seq=37 sesión=s20261103T144442119Z línea=0 · manifiesto 0005_s20261103T144442119Z.json: n_entradas declarado 22 ≠ fichero 21
+
+PRIMER FALLO: seq 27 (sesión s20261103T144442119Z, línea 12)
+CABEZA DE CADENA (para anclar): manifiesto 0005_s20261103T144442119Z.json sha256 7a0fa6a8bc6b83072bde608a0a4d0410b004407bf1f93fd96b6553b91f843560
+VEREDICTO: FALLA
+borrada_seq7000            FALLA     27      PASA   (3 fallo(s) informado(s))
+######## fixtures/intercambiadas_6000_6001
+verificar_bitacora · carpeta <repo>/tests/bitacora/fixtures/intercambiadas_6000_6001
+sesiones: 5 · entradas: 37 · última seq: 37
+  s20261103T141352890Z         seq      1…5      n=5      latidos=3    CERRADA   2026-11-03T14:13:52.892Z → 2026-11-03T14:14:29.371Z  (periodo 10 s)
+  s20261103T141733762Z         seq      6…9      n=4      latidos=2    CERRADA   2026-11-03T14:17:33.765Z → 2026-11-03T14:17:57.950Z  (periodo 10 s)
+  s20261103T142337327Z         seq     10…13     n=4      latidos=2    CERRADA   2026-11-03T14:23:37.330Z → 2026-11-03T14:24:00.657Z  (periodo 10 s)
+  s20261103T144336771Z         seq     14…15     n=2      latidos=1    SIN CIERRE  2026-11-03T14:43:36.774Z → 2026-11-03T14:43:46.851Z  (periodo 10 s)
+  s20261103T144442119Z         seq     16…37     n=22     latidos=4    CERRADA   2026-11-03T14:44:42.122Z → 2026-11-03T14:45:24.552Z  (periodo 10 s)
+
+LATIDOS (RESETWATCH): 0 hueco(s) > 2×periodo
+  INFO sesión s20261103T144336771Z terminó SIN sesionFin (última seq 15); s20261103T144442119Z empieza 55.3 s después de su última entrada
+
+MANIFIESTOS: 5
+  0001_s20261103T141352890Z.json seq 1…5 n=5 end_cause=normal manifest_sha256=5b074e2dc5d42bf8…
+  0002_s20261103T141733762Z.json seq 6…9 n=4 end_cause=normal manifest_sha256=ebd4bcab911a362b…
+  0003_s20261103T142337327Z.json seq 10…13 n=4 end_cause=normal manifest_sha256=0c3494cad2eacea4…
+  0004_s20261103T144336771Z.json seq 14…15 n=2 end_cause=interrumpida manifest_sha256=0a05494d0f2731ae…
+  0005_s20261103T144442119Z.json seq 16…37 n=22 end_cause=normal manifest_sha256=7a0fa6a8bc6b8307…
+
+FALLOS: 4
+  FALLO seq=24 sesión=s20261103T144442119Z línea=9 · seq: esperada 24, hay 25; prevHash: no encadena con la entrada anterior
+  FALLO seq=26 sesión=s20261103T144442119Z línea=10 · seq: esperada 26, hay 24; prevHash: no encadena con la entrada anterior
+  FALLO seq=25 sesión=s20261103T144442119Z línea=11 · seq: esperada 25, hay 26; prevHash: no encadena con la entrada anterior
+  FALLO seq=37 sesión=s20261103T144442119Z línea=0 · manifiesto 0005_s20261103T144442119Z.json: sha256/bytes del fichero ≠ manifiesto (GS2)
+
+PRIMER FALLO: seq 24 (sesión s20261103T144442119Z, línea 9)
+CABEZA DE CADENA (para anclar): manifiesto 0005_s20261103T144442119Z.json sha256 7a0fa6a8bc6b83072bde608a0a4d0410b004407bf1f93fd96b6553b91f843560
+VEREDICTO: FALLA
+intercambiadas_6000_6001   FALLA     24      PASA   (4 fallo(s) informado(s))
+######## fixtures/cierre_truncado
+verificar_bitacora · carpeta <repo>/tests/bitacora/fixtures/cierre_truncado
+sesiones: 5 · entradas: 35 · última seq: 37
+  s20261103T141352890Z         seq      1…5      n=5      latidos=3    CERRADA   2026-11-03T14:13:52.892Z → 2026-11-03T14:14:29.371Z  (periodo 10 s)
+  s20261103T141733762Z         seq      6…9      n=4      latidos=2    CERRADA   2026-11-03T14:17:33.765Z → 2026-11-03T14:17:57.950Z  (periodo 10 s)
+  s20261103T142337327Z         seq     10…11     n=2      latidos=1    SIN CIERRE  2026-11-03T14:23:37.330Z → 2026-11-03T14:23:47.402Z  (periodo 10 s)
+  s20261103T144336771Z         seq     14…15     n=2      latidos=1    SIN CIERRE  2026-11-03T14:43:36.774Z → 2026-11-03T14:43:46.851Z  (periodo 10 s)
+  s20261103T144442119Z         seq     16…37     n=22     latidos=4    CERRADA   2026-11-03T14:44:42.122Z → 2026-11-03T14:45:24.552Z  (periodo 10 s)
+
+LATIDOS (RESETWATCH): 0 hueco(s) > 2×periodo
+  INFO sesión s20261103T142337327Z terminó SIN sesionFin (última seq 11); s20261103T144336771Z empieza 1189.4 s después de su última entrada
+  INFO sesión s20261103T144336771Z terminó SIN sesionFin (última seq 15); s20261103T144442119Z empieza 55.3 s después de su última entrada
+
+MANIFIESTOS: 5
+  0001_s20261103T141352890Z.json seq 1…5 n=5 end_cause=normal manifest_sha256=5b074e2dc5d42bf8…
+  0002_s20261103T141733762Z.json seq 6…9 n=4 end_cause=normal manifest_sha256=ebd4bcab911a362b…
+  0003_s20261103T142337327Z.json seq 10…13 n=4 end_cause=normal manifest_sha256=0c3494cad2eacea4…
+  0004_s20261103T144336771Z.json seq 14…15 n=2 end_cause=interrumpida manifest_sha256=0a05494d0f2731ae…
+  0005_s20261103T144442119Z.json seq 16…37 n=22 end_cause=normal manifest_sha256=7a0fa6a8bc6b8307…
+
+FALLOS: 8
+  FALLO seq=12 sesión=s20261103T144336771Z línea=1 · seq: esperada 12, hay 14; prevHash: no encadena con la entrada anterior
+  FALLO seq=11 sesión=s20261103T142337327Z línea=0 · manifiesto 0003_s20261103T142337327Z.json: sha256/bytes del fichero ≠ manifiesto (GS2)
+  FALLO seq=11 sesión=s20261103T142337327Z línea=0 · manifiesto 0003_s20261103T142337327Z.json: seq_ultima declarado 13 ≠ fichero 11
+  FALLO seq=11 sesión=s20261103T142337327Z línea=0 · manifiesto 0003_s20261103T142337327Z.json: n_entradas declarado 4 ≠ fichero 2
+  FALLO seq=11 sesión=s20261103T142337327Z línea=0 · manifiesto 0003_s20261103T142337327Z.json: ultimo_hash declarado '9729b7e1f1feec154ca3094358591cf8af92d284ce56ac3aea0feaec4755672a' ≠ fichero 'a0a91ca3c6f10ca5daa36403183d4622186a67e42f0521ec5987cd5c98b0db2d'
+  FALLO seq=11 sesión=s20261103T142337327Z línea=0 · manifiesto 0003_s20261103T142337327Z.json: t_pared_fin declarado '2026-11-03T14:24:00.657Z' ≠ fichero '2026-11-03T14:23:47.402Z'
+  FALLO seq=11 sesión=s20261103T142337327Z línea=0 · manifiesto 0003_s20261103T142337327Z.json: n_latidos declarado 2 ≠ fichero 1
+  FALLO seq=11 sesión=s20261103T142337327Z línea=0 · manifiesto 0003_s20261103T142337327Z.json: dice cierre normal pero la sesión no acaba en sesionFin
+
+PRIMER FALLO: seq 12 (sesión s20261103T144336771Z, línea 1)
+CABEZA DE CADENA (para anclar): manifiesto 0005_s20261103T144442119Z.json sha256 7a0fa6a8bc6b83072bde608a0a4d0410b004407bf1f93fd96b6553b91f843560
+VEREDICTO: FALLA
+cierre_truncado            FALLA     12      PASA   (8 fallo(s) informado(s))
+######## fixtures/manifiesto_editado
+verificar_bitacora · carpeta <repo>/tests/bitacora/fixtures/manifiesto_editado
+sesiones: 5 · entradas: 37 · última seq: 37
+  s20261103T141352890Z         seq      1…5      n=5      latidos=3    CERRADA   2026-11-03T14:13:52.892Z → 2026-11-03T14:14:29.371Z  (periodo 10 s)
+  s20261103T141733762Z         seq      6…9      n=4      latidos=2    CERRADA   2026-11-03T14:17:33.765Z → 2026-11-03T14:17:57.950Z  (periodo 10 s)
+  s20261103T142337327Z         seq     10…13     n=4      latidos=2    CERRADA   2026-11-03T14:23:37.330Z → 2026-11-03T14:24:00.657Z  (periodo 10 s)
+  s20261103T144336771Z         seq     14…15     n=2      latidos=1    SIN CIERRE  2026-11-03T14:43:36.774Z → 2026-11-03T14:43:46.851Z  (periodo 10 s)
+  s20261103T144442119Z         seq     16…37     n=22     latidos=4    CERRADA   2026-11-03T14:44:42.122Z → 2026-11-03T14:45:24.552Z  (periodo 10 s)
+
+LATIDOS (RESETWATCH): 0 hueco(s) > 2×periodo
+  INFO sesión s20261103T144336771Z terminó SIN sesionFin (última seq 15); s20261103T144442119Z empieza 55.3 s después de su última entrada
+
+MANIFIESTOS: 5
+  0001_s20261103T141352890Z.json seq 1…5 n=4 end_cause=normal manifest_sha256=5b074e2dc5d42bf8…
+  0002_s20261103T141733762Z.json seq 6…9 n=4 end_cause=normal manifest_sha256=ebd4bcab911a362b…
+  0003_s20261103T142337327Z.json seq 10…13 n=4 end_cause=normal manifest_sha256=0c3494cad2eacea4…
+  0004_s20261103T144336771Z.json seq 14…15 n=2 end_cause=interrumpida manifest_sha256=0a05494d0f2731ae…
+  0005_s20261103T144442119Z.json seq 16…37 n=22 end_cause=normal manifest_sha256=7a0fa6a8bc6b8307…
+
+FALLOS: 2
+  FALLO seq=None sesión=s20261103T141352890Z línea=0 · manifiesto 0001_s20261103T141352890Z.json: manifest_sha256 no coincide (declarado 5b074e2dc5d4…, recalculado d94c8e950c3a…)
+  FALLO seq=5 sesión=s20261103T141352890Z línea=0 · manifiesto 0001_s20261103T141352890Z.json: n_entradas declarado 4 ≠ fichero 5
+
+PRIMER FALLO: seq — (sesión s20261103T141352890Z, línea 0)
+CABEZA DE CADENA (para anclar): manifiesto 0005_s20261103T144442119Z.json sha256 7a0fa6a8bc6b83072bde608a0a4d0410b004407bf1f93fd96b6553b91f843560
+VEREDICTO: FALLA
+manifiesto_editado         FALLA     -       PASA   (2 fallo(s) informado(s))
+######## fixtures/sesion_ajena
+verificar_bitacora · carpeta <repo>/tests/bitacora/fixtures/sesion_ajena
+sesiones: 5 · entradas: 37 · última seq: 37
+  s20261103T141352890Z         seq      1…5      n=5      latidos=3    CERRADA   2026-11-03T14:13:52.892Z → 2026-11-03T14:14:29.371Z  (periodo 10 s)
+  s20261103T141733762Z         seq      6…9      n=4      latidos=2    CERRADA   2026-11-03T14:17:33.765Z → 2026-11-03T14:17:57.950Z  (periodo 10 s)
+  s20261103T142337327Z         seq     10…13     n=4      latidos=2    CERRADA   2026-11-03T14:23:37.330Z → 2026-11-03T14:24:00.657Z  (periodo 10 s)
+  s20261103T144336771Z         seq     14…15     n=2      latidos=1    SIN CIERRE  2026-11-03T14:43:36.774Z → 2026-11-03T14:43:46.851Z  (periodo 10 s)
+  s20261103T144442119Z         seq     16…37     n=22     latidos=4    CERRADA   2026-11-03T14:44:42.122Z → 2026-11-03T14:45:24.552Z  (periodo 10 s)
+
+LATIDOS (RESETWATCH): 0 hueco(s) > 2×periodo
+  INFO sesión s20261103T144336771Z terminó SIN sesionFin (última seq 15); s20261103T144442119Z empieza 55.3 s después de su última entrada
+
+MANIFIESTOS: 5
+  0001_s20261103T141352890Z.json seq 1…5 n=5 end_cause=normal manifest_sha256=5b074e2dc5d42bf8…
+  0002_s20261103T141733762Z.json seq 6…9 n=4 end_cause=normal manifest_sha256=ebd4bcab911a362b…
+  0003_s20261103T142337327Z.json seq 10…13 n=4 end_cause=normal manifest_sha256=0c3494cad2eacea4…
+  0004_s20261103T144336771Z.json seq 14…15 n=2 end_cause=interrumpida manifest_sha256=0a05494d0f2731ae…
+  0005_s20261103T144442119Z.json seq 16…37 n=22 end_cause=normal manifest_sha256=7a0fa6a8bc6b8307…
+
+FALLOS: 3
+  FALLO seq=3 sesión=s20261103T141352890Z línea=3 · sesion: la línea dice «sX» pero el fichero es «s20261103T141352890Z»
+  FALLO seq=4 sesión=s20261103T141352890Z línea=4 · prevHash: no encadena con la entrada anterior
+  FALLO seq=5 sesión=s20261103T141352890Z línea=0 · manifiesto 0001_s20261103T141352890Z.json: sha256/bytes del fichero ≠ manifiesto (GS2)
+
+PRIMER FALLO: seq 3 (sesión s20261103T141352890Z, línea 3)
+CABEZA DE CADENA (para anclar): manifiesto 0005_s20261103T144442119Z.json sha256 7a0fa6a8bc6b83072bde608a0a4d0410b004407bf1f93fd96b6553b91f843560
+VEREDICTO: FALLA
+sesion_ajena               FALLA     3       PASA   (3 fallo(s) informado(s))
+######## fixtures/sin_evidencia_a_mano
+verificar_bitacora · carpeta <repo>/tests/bitacora/fixtures/sin_evidencia_a_mano
+sesiones: 5 · entradas: 37 · última seq: 37
+  s20261103T141352890Z         seq      1…5      n=5      latidos=3    CERRADA   2026-11-03T14:13:52.892Z → 2026-11-03T14:14:29.371Z  (periodo 10 s)
+  s20261103T141733762Z         seq      6…9      n=4      latidos=2    CERRADA   2026-11-03T14:17:33.765Z → 2026-11-03T14:17:57.950Z  (periodo 10 s)
+  s20261103T142337327Z         seq     10…13     n=4      latidos=2    CERRADA   2026-11-03T14:23:37.330Z → 2026-11-03T14:24:00.657Z  (periodo 10 s)
+  s20261103T144336771Z         seq     14…15     n=2      latidos=1    SIN CIERRE  2026-11-03T14:43:36.774Z → 2026-11-03T14:43:46.851Z  (periodo 10 s)
+  s20261103T144442119Z         seq     16…37     n=22     latidos=4    CERRADA   2026-11-03T14:44:42.122Z → 2026-11-03T14:45:24.552Z  (periodo 10 s)
+
+LATIDOS (RESETWATCH): 0 hueco(s) > 2×periodo
+  INFO sesión s20261103T144336771Z terminó SIN sesionFin (última seq 15); s20261103T144442119Z empieza 55.3 s después de su última entrada
+
+MANIFIESTOS: 5
+  0001_s20261103T141352890Z.json seq 1…5 n=5 end_cause=normal manifest_sha256=5b074e2dc5d42bf8…
+  0002_s20261103T141733762Z.json seq 6…9 n=4 end_cause=normal manifest_sha256=ebd4bcab911a362b…
+  0003_s20261103T142337327Z.json seq 10…13 n=4 end_cause=normal manifest_sha256=0c3494cad2eacea4…
+  0004_s20261103T144336771Z.json seq 14…15 n=2 end_cause=interrumpida manifest_sha256=0a05494d0f2731ae…
+  0005_s20261103T144442119Z.json seq 16…37 n=22 end_cause=normal manifest_sha256=7a0fa6a8bc6b8307…
+
+FALLOS: 3
+  FALLO seq=19 sesión=s20261103T144442119Z línea=4 · regla: sinEvidencia(objetoNuevo)
+  FALLO seq=20 sesión=s20261103T144442119Z línea=5 · prevHash: no encadena con la entrada anterior
+  FALLO seq=37 sesión=s20261103T144442119Z línea=0 · manifiesto 0005_s20261103T144442119Z.json: sha256/bytes del fichero ≠ manifiesto (GS2)
+
+PRIMER FALLO: seq 19 (sesión s20261103T144442119Z, línea 4)
+CABEZA DE CADENA (para anclar): manifiesto 0005_s20261103T144442119Z.json sha256 7a0fa6a8bc6b83072bde608a0a4d0410b004407bf1f93fd96b6553b91f843560
+VEREDICTO: FALLA
+sin_evidencia_a_mano       FALLA     19      PASA   (3 fallo(s) informado(s))
+######## fixtures/kill9
+verificar_bitacora · carpeta <repo>/tests/bitacora/fixtures/kill9
+sesiones: 5 · entradas: 36 · última seq: 36
+  s20261103T141352890Z         seq      1…5      n=5      latidos=3    CERRADA   2026-11-03T14:13:52.892Z → 2026-11-03T14:14:29.371Z  (periodo 10 s)
+  s20261103T141733762Z         seq      6…9      n=4      latidos=2    CERRADA   2026-11-03T14:17:33.765Z → 2026-11-03T14:17:57.950Z  (periodo 10 s)
+  s20261103T142337327Z         seq     10…13     n=4      latidos=2    CERRADA   2026-11-03T14:23:37.330Z → 2026-11-03T14:24:00.657Z  (periodo 10 s)
+  s20261103T144336771Z         seq     14…15     n=2      latidos=1    SIN CIERRE  2026-11-03T14:43:36.774Z → 2026-11-03T14:43:46.851Z  (periodo 10 s)
+  s20261103T144442119Z         seq     16…36     n=21     latidos=4    SIN CIERRE  2026-11-03T14:44:42.122Z → 2026-11-03T14:45:22.205Z  (periodo 10 s)
+
+LATIDOS (RESETWATCH): 0 hueco(s) > 2×periodo
+  INFO sesión s20261103T144336771Z terminó SIN sesionFin (última seq 15); s20261103T144442119Z empieza 55.3 s después de su última entrada
+
+MANIFIESTOS: 4
+  0001_s20261103T141352890Z.json seq 1…5 n=5 end_cause=normal manifest_sha256=5b074e2dc5d42bf8…
+  0002_s20261103T141733762Z.json seq 6…9 n=4 end_cause=normal manifest_sha256=ebd4bcab911a362b…
+  0003_s20261103T142337327Z.json seq 10…13 n=4 end_cause=normal manifest_sha256=0c3494cad2eacea4…
+  0004_s20261103T144336771Z.json seq 14…15 n=2 end_cause=interrumpida manifest_sha256=0a05494d0f2731ae…
+AVISO  s20261103T144442119Z.jsonl: cola cortada de 160 bytes tras la línea 21 (crash sin recuperar; la app la aparta a .torn al reabrir)
+AVISO  sesión s20261103T144442119Z (la última) sin manifiesto: en curso o sin cerrar
+AVISO  indice atrasado (15 < 36): normal tras un crash
+
+FALLOS: 0
+CABEZA DE CADENA (para anclar): manifiesto 0004_s20261103T144336771Z.json sha256 0a05494d0f2731aef519504fcf09a5a56ad3f1357532c3be6fd25ac3c494baea
+VEREDICTO: CADENA ÍNTEGRA
+kill9                      INTEGRA   -       PASA   (0 fallo(s) informado(s))
+---------------------------------------------------------------------------
+TOTAL: 10 PASA / 0 FALLA   (10 casos = 1 control limpio + 8 manipulaciones + kill9)
