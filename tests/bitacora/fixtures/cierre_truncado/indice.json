@@ -1,0 +1,48 @@
+{
+ "actualizado": "2026-11-03T14:43:46.851Z",
+ "formato": "bitacora-indice-v1",
+ "sesiones": [
+  {
+   "cerrada": true,
+   "hash_ultimo": "49ec1996995f2c521af038e2f2d47c7d93aefd055a3360c52c88f8a51d292853",
+   "n": 5,
+   "seq_primera": 1,
+   "seq_ultima": 5,
+   "sesion": "s20261103T141352890Z"
+  },
+  {
+   "cerrada": true,
+   "hash_ultimo": "da979308e78f9d325793ea6c12d005f3abab48df1296c789c2dcabf5ebde3da6",
+   "n": 4,
+   "seq_primera": 6,
+   "seq_ultima": 9,
+   "sesion": "s20261103T141733762Z"
+  },
+  {
+   "cerrada": true,
+   "hash_ultimo": "9729b7e1f1feec154ca3094358591cf8af92d284ce56ac3aea0feaec4755672a",
+   "n": 4,
+   "seq_primera": 10,
+   "seq_ultima": 13,
+   "sesion": "s20261103T142337327Z"
+  },
+  {
+   "cerrada": false,
+   "hash_ultimo": "af03c111c282cdd83c02d5998385a7ecfade3b460f8a05a9d3804c8c51d53cd6",
+   "n": 2,
+   "seq_primera": 14,
+   "seq_ultima": 15,
+   "sesion": "s20261103T144336771Z"
+  },
+  {
+   "cerrada": true,
+   "hash_ultimo": "a9b95abf09b6d9d9f085bb830c1ad5bc2d1f22ab201c3a58fc5758f481769e51",
+   "n": 22,
+   "seq_primera": 16,
+   "seq_ultima": 37,
+   "sesion": "s20261103T144442119Z"
+  }
+ ],
+ "ultima_seq": 37,
+ "ultimo_hash": "a9b95abf09b6d9d9f085bb830c1ad5bc2d1f22ab201c3a58fc5758f481769e51"
+}

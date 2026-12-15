@@ -1,0 +1,24 @@
+{
+ "captured_at_device": "2026-11-03T14:23:37.330Z",
+ "device": "iPhone14,2",
+ "end_cause": "normal",
+ "files": [
+  {
+   "bytes": 2067,
+   "path": "s20261103T142337327Z.jsonl",
+   "sha256": "c421c807873cb9ef2e1bc8da8b80471fe1211c27f26f2a2449e1ba69d9397a92"
+  }
+ ],
+ "formato": "bitacora-manifiesto-v1",
+ "manifest_sha256": "0c3494cad2eacea4e8997a59d0a96173a1dabccbdf40663c07883f5d881cf6a7",
+ "n_entradas": 4,
+ "n_latidos": 2,
+ "prev_manifest_sha256": "ebd4bcab911a362b83ea6b1e32aaff85e7e68a1b69160e76b46f1bd2c2298b0f",
+ "recuperado_al_abrir": 0,
+ "seq_primera": 10,
+ "seq_ultima": 13,
+ "session_id": "s20261103T142337327Z",
+ "t_pared_fin": "2026-11-03T14:24:00.657Z",
+ "t_pared_inicio": "2026-11-03T14:23:37.330Z",
+ "ultimo_hash": "9729b7e1f1feec154ca3094358591cf8af92d284ce56ac3aea0feaec4755672a"
+}
