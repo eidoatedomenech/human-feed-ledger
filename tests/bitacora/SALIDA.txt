@@ -1,7 +1,7 @@
-SALIDA REAL · 2026-12-15 16:55:34Z · Linux 6.8.0-138-generic GNU/Linux · repo human-feed-ledger · sin swift en esta máquina (ver README)
+SALIDA REAL · 2026-12-15 17:38:09Z · 6.8.0-138-generic GNU/Linux · repo human-feed-ledger · sin swift en esta máquina (ver README)
 corrido con:  ./correr.sh      (y el detalle, abajo, con  ./correr.sh -v)
 
-bitácora · nueve ataques con nombre · Python 3.12.3 · 2026-12-15T16:55:34Z
+bitácora · nueve ataques con nombre + la rodaja de manos · Python 3.12.3 · 2026-12-15T17:38:09Z
 verificar.py sha256 a80e3719b56cc83c…  (copia byte a byte del verificador de modulos/bitacora/)
 
 CASO                       ESPERADO  SEQ     VEREDICTO
@@ -16,13 +16,15 @@ manifiesto_editado         FALLA     -       PASA   (2 fallo(s) informado(s))
 sesion_ajena               FALLA     3       PASA   (3 fallo(s) informado(s))
 sin_evidencia_a_mano       FALLA     19      PASA   (3 fallo(s) informado(s))
 kill9                      INTEGRA   -       PASA   (0 fallo(s) informado(s))
+manos_27nov                INTEGRA   -       PASA   (0 fallo(s) informado(s))
+manos_27nov_mano_cambiada  FALLA     228     PASA   (3 fallo(s) informado(s))
 ---------------------------------------------------------------------------
-TOTAL: 10 PASA / 0 FALLA   (10 casos = 1 control limpio + 8 manipulaciones + kill9)
+TOTAL: 12 PASA / 0 FALLA   (12 casos = 2 controles limpios + 9 manipulaciones + kill9)
 
-===========================================================================
-DETALLE: salida íntegra del verificador caso por caso ( ./correr.sh -v )
-===========================================================================
-bitácora · nueve ataques con nombre · Python 3.12.3 · 2026-12-15T16:55:35Z
+
+============================ DETALLE (./correr.sh -v) ============================
+
+bitácora · nueve ataques con nombre + la rodaja de manos · Python 3.12.3 · 2026-12-15T17:38:10Z
 verificar.py sha256 a80e3719b56cc83c…  (copia byte a byte del verificador de modulos/bitacora/)
 
 CASO                       ESPERADO  SEQ     VEREDICTO
@@ -304,5 +306,38 @@ FALLOS: 0
 CABEZA DE CADENA (para anclar): manifiesto 0004_s20261103T144336771Z.json sha256 0a05494d0f2731aef519504fcf09a5a56ad3f1357532c3be6fd25ac3c494baea
 VEREDICTO: CADENA ÍNTEGRA
 kill9                      INTEGRA   -       PASA   (0 fallo(s) informado(s))
+######## fixtures/manos_27nov
+verificar_bitacora · carpeta <repo>/tests/bitacora/fixtures/manos_27nov
+sesiones: 1 · entradas: 272 · última seq: 272
+  s20261127T175612958Z         seq      1…272    n=272    latidos=4    SIN CIERRE  2026-11-27T17:56:12.992Z → 2026-11-27T17:57:00.763Z  (periodo 10 s)
+
+LATIDOS (RESETWATCH): 0 hueco(s) > 2×periodo
+
+MANIFIESTOS: 1
+  0001_s20261127T175612958Z.json seq 1…272 n=272 end_cause=interrumpida manifest_sha256=7e7f58002fbb691f…
+
+FALLOS: 0
+CABEZA DE CADENA (para anclar): manifiesto 0001_s20261127T175612958Z.json sha256 7e7f58002fbb691fdca300b693a40bd2b8a284bcd870365c11b219593e02b6f1
+VEREDICTO: CADENA ÍNTEGRA
+manos_27nov                INTEGRA   -       PASA   (0 fallo(s) informado(s))
+######## fixtures/manos_27nov_mano_cambiada
+verificar_bitacora · carpeta <repo>/tests/bitacora/fixtures/manos_27nov_mano_cambiada
+sesiones: 1 · entradas: 271 · última seq: 272
+  s20261127T175612958Z         seq      1…272    n=271    latidos=4    SIN CIERRE  2026-11-27T17:56:12.992Z → 2026-11-27T17:57:00.763Z  (periodo 10 s)
+
+LATIDOS (RESETWATCH): 0 hueco(s) > 2×periodo
+
+MANIFIESTOS: 1
+  0001_s20261127T175612958Z.json seq 1…272 n=272 end_cause=interrumpida manifest_sha256=7e7f58002fbb691f…
+
+FALLOS: 3
+  FALLO seq=228 sesión=s20261127T175612958Z línea=228 · hash: declarado 1f8a6c161f3e… recalculado ba66d20368ae…
+  FALLO seq=272 sesión=s20261127T175612958Z línea=0 · manifiesto 0001_s20261127T175612958Z.json: sha256/bytes del fichero ≠ manifiesto (GS2)
+  FALLO seq=272 sesión=s20261127T175612958Z línea=0 · manifiesto 0001_s20261127T175612958Z.json: n_entradas declarado 272 ≠ fichero 271
+
+PRIMER FALLO: seq 228 (sesión s20261127T175612958Z, línea 228)
+CABEZA DE CADENA (para anclar): manifiesto 0001_s20261127T175612958Z.json sha256 7e7f58002fbb691fdca300b693a40bd2b8a284bcd870365c11b219593e02b6f1
+VEREDICTO: FALLA
+manos_27nov_mano_cambiada  FALLA     228     PASA   (3 fallo(s) informado(s))
 ---------------------------------------------------------------------------
-TOTAL: 10 PASA / 0 FALLA   (10 casos = 1 control limpio + 8 manipulaciones + kill9)
+TOTAL: 12 PASA / 0 FALLA   (12 casos = 2 controles limpios + 9 manipulaciones + kill9)

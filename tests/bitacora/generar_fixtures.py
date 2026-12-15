@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """generar_fixtures.py · fabrica `fixtures/` para las pruebas de la bitácora. Python 3, sólo stdlib.
 
-Dos etapas, deterministas (misma entrada -> mismos bytes):
+Cuatro etapas, deterministas (misma entrada -> mismos bytes):
 
   1. `fixtures/limpia/`  = una cadena VÁLIDA y pequeña (37 entradas, 5 sesiones) derivada de líneas
      REALES del iPhone (`modulos/bitacora/muestra_limpia/`, 1.358 entradas). Se encoge porque el
@@ -9,6 +9,10 @@ Dos etapas, deterministas (misma entrada -> mismos bytes):
   2. `fixtures/<ataque>/` = una copia de `limpia/` por cada uno de los nueve ataques con nombre del
      `selftest_bitacora.swift` (byte_seq5000, rehash_seq5000, borrada_seq7000, intercambiadas_6000_6001,
      cierre_truncado, manifiesto_editado, sesion_ajena, sin_evidencia_a_mano, kill9).
+  3. `fixtures/manos_27nov/` = una RODAJA de la sesión del 27 nov 2026 (`s20261127T175612958Z`, 9.562
+     entradas), la que lleva `contacto`: la mano por LiDAR. Ver RODAJA27 más abajo.
+  4. `fixtures/manos_27nov_mano_cambiada/` = esa rodaja con el `lado` de un `contacto` cambiado y el
+     hash SIN tocar: tiene que fallar en esa misma seq.
 
 REGLA DURA (puerta `tests-no-reimplementa-canonico`): aquí NO se serializa ninguna entrada. Una línea es
   PREFIJO + b',"hash":"' + 64 hex + b'"}'   con   hash = sha256(PREFIJO)
@@ -16,7 +20,11 @@ y lo único que se toca del PREFIJO son tres campos enteros/hex por sustitución
 `prevHash`); el hash se recalcula sobre los bytes resultantes. La forma canónica (Canonico.swift) no se
 reimplementa: reimplementarla es el fallo que este repo lleva registrado tres veces.
 
-Uso:  generar_fixtures.py [--muestra DIR] [--salida DIR]
+NINGUNA de las dos fuentes se publica en este repo (una es 1.358 entradas de una sesión, la otra pesa
+6.957.212 B y es la que está anclada en Bitcoin). Por eso este script hace falta sólo para REGENERAR
+`fixtures/`, y pide las dos rutas a la vez: sin ellas no borra nada.
+
+Uso:  generar_fixtures.py --muestra DIR --fuente27 DIR [--salida DIR]
 """
 import hashlib, json, os, re, shutil, sys
 
@@ -161,8 +169,8 @@ def construir_limpia(muestra, destino):
     return n
 
 
-def escribir_indice(destino, resumen):
-    idx = {"actualizado": "2026-11-03T14:43:46.851Z",
+def escribir_indice(destino, resumen, actualizado="2026-11-03T14:43:46.851Z"):
+    idx = {"actualizado": actualizado,
            "formato": "bitacora-indice-v1", "sesiones": resumen,
            "ultima_seq": resumen[-1]["seq_ultima"], "ultimo_hash": resumen[-1]["hash_ultimo"]}
     with open(os.path.join(destino, "indice.json"), "w", encoding="utf-8") as f:
@@ -269,23 +277,148 @@ def ataques(base, destino_padre, sesiones):
         f.write("\n")
 
 
+# ---------------------------------------------------------------------------------------- etapas 3 y 4
+# LA RODAJA DE MANOS. Sesión real del 27 nov 2026 (Edu 2.20.0 build 49, iPhone14,2, 9.562 entradas,
+# seq 45879-55440): la MISMA cuya cabeza está anclada en Bitcoin (manifests/edu-bitacora/ANCLAJE.md).
+# Por qué este tramo y no otro: en esta sesión los `etiqueta` se vuelcan todos al arrancar (el último es
+# el 47794) y el primer `contacto` no llega hasta el 48021. Son los dos únicos extremos que fijan el
+# corte: cualquier rodaja con las dos cosas dentro tiene que empezar en 47794, y 288 entradas es lo
+# mínimo que además alcanza pares inicio/fin de contacto cerrados. No es una elección estética.
+SESION27 = "s20261127T175612958Z"
+MANIFIESTO27 = "bitacora~manifests~0058_%s.json" % SESION27
+ANCLA27 = 45879            # el `sesionInicio` REAL de la sesión: el verificador exige que la cadena abra ahí
+RODAJA27 = (47794, 48081)  # contigua: 47794 = último `etiqueta`, 48081 = último `contacto` que cabe
+EXCLUIDAS27 = 17           # 15 por privacidad + 2 con `origen` fuera de la rodaja (se asierta abajo)
+SEQ_ATAQUE27 = 228         # seq YA REENCADENADA del `contacto` atacado (era la 48027; se asierta abajo)
+
+
+def origen_de(linea):
+    t = re.findall(rb'"origen":\[([0-9,]*)\]', linea)
+    assert len(t) == 1, "se esperaba exactamente un campo origen, hay %d" % len(t)
+    return [int(x) for x in t[0].split(b",") if x]
+
+
+def plan_rodaja(crudas):
+    """Las seq que se publican, por REGLA y no a mano. Dos reglas y un cierre:
+
+      1. PRIVACIDAD: fuera toda entrada cuya línea contenga la cadena `person` — fichas de clase
+         `person`, votos `person:N` dentro de `clases`, e hipótesis que citan un id `person_*`. Es más
+         ancha que «0 fichas de persona» a propósito: así `grep -ri person fixtures/manos_27nov` da 0 y
+         cualquiera puede comprobarlo sin leer el formato.
+      2. RE-ENCADENADO: fuera toda entrada cuyo `origen` apunte fuera de la rodaja (en esta sesión son
+         dos `estadoCreido` que citan la seq 1425, de una sesión ANTERIOR que no se publica). Dejarlas
+         sería publicar un `origen` que no existe, que es justo lo que el verificador llama
+         `origenInexistente`.
+      3. CIERRE: y fuera lo que apunte a algo que se va por 1 o por 2, hasta que no quede nada colgando.
+    """
+    a, b = RODAJA27
+    fuera = {s for s in range(a, b + 1) if b"person" in crudas[s].lower()}
+    fuera |= {s for s in range(a, b + 1)
+              if any(o != ANCLA27 and not (a <= o <= b) for o in origen_de(crudas[s]))}
+    while True:
+        nuevos = {s for s in range(a, b + 1)
+                  if s not in fuera and any(o in fuera for o in origen_de(crudas[s]))}
+        if not nuevos:
+            break
+        fuera |= nuevos
+    assert len(fuera) == EXCLUIDAS27, "la rodaja excluye %d entradas, se declararon %d" % (len(fuera), EXCLUIDAS27)
+    return [ANCLA27] + [s for s in range(a, b + 1) if s not in fuera]
+
+
+def construir_rodaja(fuente, destino):
+    """Etapa 3. Mismas piezas que `construir_limpia` (partir/set_seq/set_origen/set_prev/sellar): aquí
+    tampoco se re-serializa ninguna entrada. La rodaja es del MEDIO de la sesión, así que se RE-ENCADENA
+    entera: seq desde 1, primer `prevHash` a 64 ceros y manifiesto e índice rehechos. Consecuencia que
+    está escrita en el README: el contenido es real pero los hashes NO son los del fichero anclado."""
+    a, b = RODAJA27
+    crudas = {}
+    with open(os.path.join(fuente, "bitacora~%s.jsonl" % SESION27), "rb") as f:
+        for linea in f:
+            linea = linea.rstrip(b"\n")
+            if not linea:
+                continue
+            s = int(re.match(rb'\{"seq":(\d+),', linea).group(1))
+            if s == ANCLA27 or a <= s <= b:
+                crudas[s] = linea
+    assert len(crudas) == b - a + 2, "faltan líneas en la fuente del 27 nov"
+
+    seqs = plan_rodaja(crudas)
+    mapa = {s: i + 1 for i, s in enumerate(seqs)}
+    os.makedirs(os.path.join(destino, "manifests"))
+
+    prev, salida, n_lat, cerrada, t_ini = CEROS, [], 0, False, None
+    for s in seqs:
+        pre = set_prev(set_origen(set_seq(partir(crudas[s]), mapa[s]), mapa), prev)
+        linea = sellar(pre)
+        e = json.loads(linea.decode("utf-8"))
+        assert e["sesion"] == SESION27, "la línea dice otra sesión"
+        tipo = e["evento"]["tipo"]
+        n_lat += tipo == "latido"
+        cerrada = tipo == "sesionFin"
+        if t_ini is None:
+            t_ini = e["tPared"]
+        t_fin, prev = e["tPared"], e["hash"]
+        salida.append(linea)
+    datos = b"".join(l + b"\n" for l in salida)
+    with open(os.path.join(destino, SESION27 + ".jsonl"), "wb") as f:
+        f.write(datos)
+
+    man = json.load(open(os.path.join(fuente, MANIFIESTO27), encoding="utf-8"))
+    man.update({"files": [{"bytes": len(datos), "path": SESION27 + ".jsonl", "sha256": sha(datos)}],
+                "seq_primera": 1, "seq_ultima": len(seqs), "n_entradas": len(seqs), "n_latidos": n_lat,
+                "ultimo_hash": prev, "t_pared_inicio": t_ini, "t_pared_fin": t_fin,
+                "end_cause": "normal" if cerrada else "interrumpida", "prev_manifest_sha256": ""})
+    man["manifest_sha256"] = canonico_manifiesto(man)
+    with open(os.path.join(destino, "manifests", "0001_%s.json" % SESION27), "w", encoding="utf-8") as f:
+        json.dump(man, f, sort_keys=True, indent=1, ensure_ascii=False)
+        f.write("\n")
+    escribir_indice(destino, [{"cerrada": cerrada, "hash_ultimo": prev, "n": len(seqs),
+                               "seq_primera": 1, "seq_ultima": len(seqs), "sesion": SESION27}],
+                    actualizado=t_fin)
+    return len(seqs)
+
+
+def ataque_contacto(base, destino_padre):
+    """Etapa 4. Un `contacto` dice QUÉ MANO tocó: se le cambia `derecha` por `izquierda` y se deja el
+    hash como estaba. El verificador tiene que fallar en esa seq exacta y decir `hash: declarado`."""
+    d = os.path.join(destino_padre, "manos_27nov_mano_cambiada")
+    shutil.copytree(base, d)
+    p = os.path.join(d, SESION27 + ".jsonl")
+    ls = lineas(p)
+    i = por_seq(ls, SEQ_ATAQUE27)
+    assert b'"tipo":"contacto"' in ls[i] and b'"fase":"fin"' in ls[i] and b'"lado":"derecha"' in ls[i], \
+        "SEQ_ATAQUE27 (%d) ya no es un `contacto` de fase fin con lado derecha" % SEQ_ATAQUE27
+    ls[i] = ls[i].replace(b'"lado":"derecha"', b'"lado":"izquierda"', 1)   # el hash NO se recalcula
+    escribir(p, ls)
+
+
 def main(argv):
-    muestra, salida = MUESTRA_POR_DEFECTO, os.path.join(AQUI, "fixtures")
+    muestra, fuente27, salida = MUESTRA_POR_DEFECTO, None, os.path.join(AQUI, "fixtures")
     for i, a in enumerate(argv):
         if a == "--muestra":
             muestra = argv[i + 1]
+        if a == "--fuente27":
+            fuente27 = argv[i + 1]
         if a == "--salida":
             salida = argv[i + 1]
     if not os.path.isdir(muestra):
         print("no encuentro la muestra: %s\n(pásala con --muestra DIR)" % muestra, file=sys.stderr)
+        return 2
+    if not fuente27 or not os.path.isfile(os.path.join(fuente27, "bitacora~%s.jsonl" % SESION27)):
+        print("no encuentro la sesión del 27 nov (bitacora~%s.jsonl)\n(pasa su carpeta con --fuente27 DIR)"
+              % SESION27, file=sys.stderr)
         return 2
     if os.path.isdir(salida):
         shutil.rmtree(salida)
     limpia = os.path.join(salida, "limpia")
     n = construir_limpia(muestra, limpia)
     ataques(limpia, salida, [s for s, _ in PLAN])
+    manos = os.path.join(salida, "manos_27nov")
+    n27 = construir_rodaja(fuente27, manos)
+    ataque_contacto(manos, salida)
     tot = sum(os.path.getsize(os.path.join(r, f)) for r, _, fs in os.walk(salida) for f in fs)
-    print("fixtures en %s · limpia: %d entradas, %d sesiones · 10 carpetas · %d B" % (salida, n, len(PLAN), tot))
+    print("fixtures en %s · limpia: %d entradas, %d sesiones · manos_27nov: %d entradas · 12 carpetas · %d B"
+          % (salida, n, len(PLAN), n27, tot))
     return 0
 
 

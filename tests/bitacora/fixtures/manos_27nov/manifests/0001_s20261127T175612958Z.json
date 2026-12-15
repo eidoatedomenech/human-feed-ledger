@@ -1,0 +1,29 @@
+{
+ "calibration": {
+  "depth_scale": 1.0,
+  "max_depth_m": 4.75,
+  "measured_at": "2026-11-27T17:56:12.992Z"
+ },
+ "captured_at_device": "2026-11-27T17:56:12.992Z",
+ "device": "iPhone14,2",
+ "end_cause": "interrumpida",
+ "files": [
+  {
+   "bytes": 259125,
+   "path": "s20261127T175612958Z.jsonl",
+   "sha256": "f1781a5783d3431077aa42abba19fe34e85408184cd448f0b08ffc1616d0b750"
+  }
+ ],
+ "formato": "bitacora-manifiesto-v1",
+ "manifest_sha256": "7e7f58002fbb691fdca300b693a40bd2b8a284bcd870365c11b219593e02b6f1",
+ "n_entradas": 272,
+ "n_latidos": 4,
+ "prev_manifest_sha256": "",
+ "recuperado_al_abrir": 0,
+ "seq_primera": 1,
+ "seq_ultima": 272,
+ "session_id": "s20261127T175612958Z",
+ "t_pared_fin": "2026-11-27T17:57:00.763Z",
+ "t_pared_inicio": "2026-11-27T17:56:12.992Z",
+ "ultimo_hash": "c7d7fce59a4c574bb4b99874762cc95e3d02e57168b2b7d9e94c63b656b804ea"
+}

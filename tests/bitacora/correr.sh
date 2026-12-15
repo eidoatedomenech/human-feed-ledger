@@ -27,9 +27,12 @@ CASOS=(
   "sesion_ajena|FALLA|3|sesion: la línea dice"
   "sin_evidencia_a_mano|FALLA|19|regla: sinEvidencia(objetoNuevo)"
   "kill9|INTEGRA|-|"
+  # La rodaja de MANOS (sesión real del 27 nov 2026, la anclada en Bitcoin). Re-encadenada: ver README.
+  "manos_27nov|INTEGRA|-|"
+  "manos_27nov_mano_cambiada|FALLA|228|hash: declarado"
 )
 
-echo "bitácora · nueve ataques con nombre · $($PY -V 2>&1) · $(date -u +%Y-%m-%dT%H:%M:%SZ)"
+echo "bitácora · nueve ataques con nombre + la rodaja de manos · $($PY -V 2>&1) · $(date -u +%Y-%m-%dT%H:%M:%SZ)"
 echo "verificar.py sha256 $(sha256sum verificar.py | cut -c1-16)…  (copia byte a byte del verificador de modulos/bitacora/)"
 echo
 printf '%-26s %-9s %-7s %s\n' CASO ESPERADO SEQ VEREDICTO
@@ -59,5 +62,5 @@ for c in "${CASOS[@]}"; do
   fi
 done
 printf -- '---------------------------------------------------------------------------\n'
-echo "TOTAL: $NP PASA / $NF FALLA   (10 casos = 1 control limpio + 8 manipulaciones + kill9)"
+echo "TOTAL: $NP PASA / $NF FALLA   (12 casos = 2 controles limpios + 9 manipulaciones + kill9)"
 [ "$NF" -eq 0 ] || exit 1

@@ -1,0 +1,16 @@
+{
+ "actualizado": "2026-11-27T17:57:00.763Z",
+ "formato": "bitacora-indice-v1",
+ "sesiones": [
+  {
+   "cerrada": false,
+   "hash_ultimo": "c7d7fce59a4c574bb4b99874762cc95e3d02e57168b2b7d9e94c63b656b804ea",
+   "n": 272,
+   "seq_primera": 1,
+   "seq_ultima": 272,
+   "sesion": "s20261127T175612958Z"
+  }
+ ],
+ "ultima_seq": 272,
+ "ultimo_hash": "c7d7fce59a4c574bb4b99874762cc95e3d02e57168b2b7d9e94c63b656b804ea"
+}
